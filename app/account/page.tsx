@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 import SignOutButton from "@/components/auth/SignOutButton";
 
 export const dynamic = "force-dynamic";
@@ -512,11 +513,11 @@ export default async function AccountPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {bookings.map((booking) => {
                 const badge = getStatusBadge(booking.status);
-                const formattedDate = new Date(booking.preferredDate).toLocaleDateString("en-GH", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                });
+                const formattedDate = formatBookingDateRange(
+                  booking.preferredDate,
+                  booking.preferredEndDate,
+                  { style: "short", includeDuration: true }
+                );
 
                 return (
                   <Link

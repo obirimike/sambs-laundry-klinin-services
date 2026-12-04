@@ -50,6 +50,7 @@ export default async function AdminQuotesPage() {
             bookingNumber: true,
             status: true,
             preferredDate: true,
+            preferredEndDate: true,
             preferredTime: true,
             customer: {
               select: {
@@ -86,6 +87,7 @@ export default async function AdminQuotesPage() {
         bookingNumber: true,
         status: true,
         preferredDate: true,
+        preferredEndDate: true,
         preferredTime: true,
         customer: {
           select: {
@@ -124,6 +126,7 @@ export default async function AdminQuotesPage() {
       bookingNumber: quote.booking.bookingNumber,
       status: quote.booking.status,
       preferredDate: quote.booking.preferredDate.toISOString(),
+      preferredEndDate: quote.booking.preferredEndDate?.toISOString() ?? null,
       preferredTime: quote.booking.preferredTime,
       customer: quote.booking.customer,
       service: quote.booking.service,
@@ -134,6 +137,7 @@ export default async function AdminQuotesPage() {
   const availableBookings = bookings.map((booking) => ({
     ...booking,
     preferredDate: booking.preferredDate.toISOString(),
+    preferredEndDate: booking.preferredEndDate?.toISOString() ?? null,
   }));
 
   return (

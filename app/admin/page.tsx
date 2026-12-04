@@ -17,6 +17,7 @@ import {
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatBookingStatus, formatSupervisionStatus } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -156,10 +157,20 @@ export default async function AdminDashboardPage() {
     }),
     db.booking.findMany({
       where: {
-        preferredDate: {
-          gte: todayStart,
-          lt: todayEnd,
-        },
+        OR: [
+          {
+            preferredDate: {
+              gte: todayStart,
+              lt: todayEnd,
+            },
+          },
+          {
+            AND: [
+              { preferredDate: { lt: todayEnd } },
+              { preferredEndDate: { gte: todayStart } },
+            ],
+          },
+        ],
         status: { not: "CANCELLED" },
       },
       orderBy: { preferredTime: "asc" },
@@ -297,6 +308,7 @@ export default async function AdminDashboardPage() {
         id: string;
         bookingNumber: string;
         preferredDate: Date;
+        preferredEndDate: Date | null;
         preferredTime: string;
         service: { name: string };
         customer: { name: string };
@@ -305,7 +317,7 @@ export default async function AdminDashboardPage() {
       id: `assign-${b.id}`,
       category: "Unassigned",
       title: `${b.bookingNumber} · ${b.service.name}`,
-      detail: `${b.customer.name} · ${formatDate(b.preferredDate)} at ${b.preferredTime}`,
+      detail: `${b.customer.name} · ${formatBookingDateRange(b.preferredDate, b.preferredEndDate)} at ${b.preferredTime}`,
       href: `/admin/assignments`,
       actionLabel: "Assign team",
       accent: "text-indigo-800 bg-indigo-50 border-indigo-200",
@@ -315,6 +327,7 @@ export default async function AdminDashboardPage() {
         id: string;
         bookingNumber: string;
         preferredDate: Date;
+        preferredEndDate: Date | null;
         service: { name: string };
         customer: { name: string };
       }>
@@ -322,7 +335,7 @@ export default async function AdminDashboardPage() {
       id: `pending-${b.id}`,
       category: "Pending Review",
       title: `${b.bookingNumber} · ${b.service.name}`,
-      detail: `${b.customer.name} · Requested ${formatDate(b.preferredDate)}`,
+      detail: `${b.customer.name} · Requested ${formatBookingDateRange(b.preferredDate, b.preferredEndDate)}`,
       href: `/admin/bookings/${b.id}`,
       actionLabel: "Review request",
       accent: "text-amber-800 bg-amber-50 border-amber-200",

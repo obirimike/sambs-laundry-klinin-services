@@ -11,6 +11,7 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 type PersonOption = {
   id: string;
@@ -44,6 +45,7 @@ type BookingRecord = {
   supervisorId: string | null;
   supervisor: PersonOption | null;
   preferredDate: string;
+  preferredEndDate?: string | null;
   preferredTime: string;
   address: string;
   specialInstructions: string | null;
@@ -476,8 +478,12 @@ export default function AssignmentManagement({
                       {booking.service.category.replaceAll("_", " ")}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                      {formatDate(booking.preferredDate)} at{" "}
-                      {booking.preferredTime}
+                      {formatBookingDateRange(
+                        booking.preferredDate,
+                        booking.preferredEndDate,
+                        { style: "short", includeDuration: true }
+                      )}{" "}
+                      at {booking.preferredTime}
                     </p>
                   </div>
 

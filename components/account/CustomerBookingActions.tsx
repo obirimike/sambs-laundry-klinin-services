@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import FeedbackModal, { FeedbackVariant } from "@/components/ui/FeedbackModal";
+import {
+  formatBookingDateRange,
+  toDateInputValue,
+} from "@/lib/booking-schedule";
 
 interface CustomerBookingActionsProps {
   bookingId: string;
@@ -23,6 +27,7 @@ interface CustomerBookingActionsProps {
   status: string;
   serviceName: string;
   currentDate?: string;
+  currentEndDate?: string | null;
   currentTime?: string;
   compact?: boolean;
   onDeleted?: () => void;
@@ -34,6 +39,7 @@ export default function CustomerBookingActions({
   status,
   serviceName,
   currentDate,
+  currentEndDate,
   currentTime,
   compact = false,
   onDeleted,
@@ -47,7 +53,11 @@ export default function CustomerBookingActions({
 
   // Form states
   const [cancelReason, setCancelReason] = useState("");
-  const [newDate, setNewDate] = useState("");
+  const [newDate, setNewDate] = useState(() => toDateInputValue(currentDate));
+  const [newEndDate, setNewEndDate] = useState(() => toDateInputValue(currentEndDate));
+  const [isMultiDayReschedule, setIsMultiDayReschedule] = useState(() =>
+    Boolean(currentEndDate && toDateInputValue(currentEndDate) > toDateInputValue(currentDate))
+  );
   const [newTime, setNewTime] = useState(currentTime || "10:00");
   const [rescheduleReason, setRescheduleReason] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -144,13 +154,24 @@ export default function CustomerBookingActions({
   // Handle Reschedule Booking
   const handleConfirmReschedule = async () => {
     if (!newDate || !newTime) {
-      setFormError("Please select both a new preferred date and time.");
+      setFormError("Please select both a new preferred start date and time.");
       return;
     }
 
     if (newDate < minimumDate) {
-      setFormError("The selected date cannot be in the past.");
+      setFormError("The selected start date cannot be in the past.");
       return;
+    }
+
+    if (isMultiDayReschedule) {
+      if (!newEndDate) {
+        setFormError("Please select an end date for your multi-day schedule.");
+        return;
+      }
+      if (newEndDate < newDate) {
+        setFormError("The end date cannot be earlier than the start date.");
+        return;
+      }
     }
 
     setFormError("");
@@ -163,6 +184,8 @@ export default function CustomerBookingActions({
         body: JSON.stringify({
           action: "reschedule",
           preferredDate: newDate,
+          preferredEndDate:
+            isMultiDayReschedule && newEndDate > newDate ? newEndDate : null,
           preferredTime: newTime,
           reason: rescheduleReason || undefined,
         }),
@@ -176,7 +199,6 @@ export default function CustomerBookingActions({
       }
 
       setShowRescheduleModal(false);
-      setNewDate("");
       setRescheduleReason("");
       setFeedback({
         isOpen: true,
@@ -461,10 +483,14 @@ export default function CustomerBookingActions({
                 </p>
 
                 {currentDate && currentTime && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
                     <span className="font-bold text-slate-500">Current schedule:</span>
                     <span className="font-semibold text-slate-900">
-                      {currentDate} at {currentTime}
+                      {formatBookingDateRange(currentDate, currentEndDate, {
+                        style: "short",
+                        includeDuration: true,
+                      })}{" "}
+                      at {currentTime}
                     </span>
                   </div>
                 )}
@@ -477,20 +503,76 @@ export default function CustomerBookingActions({
               )}
 
               <div className="mt-4 space-y-3.5">
-                {/* Date Input */}
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-800 mb-1.5">
-                    New Preferred Date <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
+                {/* Schedule Type Toggle */}
+                <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMultiDayReschedule(false);
+                      setNewEndDate("");
+                    }}
+                    className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                      !isMultiDayReschedule
+                        ? "bg-[#031c43] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Single Day
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMultiDayReschedule(true);
+                      if (newDate && (!newEndDate || newEndDate < newDate)) {
+                        setNewEndDate(newDate);
+                      }
+                    }}
+                    className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                      isMultiDayReschedule
+                        ? "bg-[#031c43] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Multi-Day Range
+                  </button>
+                </div>
+
+                {/* Date Inputs */}
+                <div className={isMultiDayReschedule ? "grid grid-cols-2 gap-3" : ""}>
+                  <div>
+                    <label className="block text-xs font-black uppercase tracking-wider text-slate-800 mb-1.5">
+                      {isMultiDayReschedule ? "Start Date" : "New Preferred Date"}{" "}
+                      <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="date"
                       min={minimumDate}
                       value={newDate}
-                      onChange={(e) => setNewDate(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewDate(val);
+                        if (isMultiDayReschedule && val && (!newEndDate || newEndDate < val)) {
+                          setNewEndDate(val);
+                        }
+                      }}
                       className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-semibold text-slate-900 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     />
                   </div>
+
+                  {isMultiDayReschedule && (
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-slate-800 mb-1.5">
+                        End Date <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        min={newDate || minimumDate}
+                        value={newEndDate}
+                        onChange={(e) => setNewEndDate(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-semibold text-slate-900 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Time Input / Dropdown */}

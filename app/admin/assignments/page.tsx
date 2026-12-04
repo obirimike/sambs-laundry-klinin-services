@@ -90,6 +90,7 @@ export default async function AdminAssignmentsPage() {
     supervisorId: string | null;
     supervisor: { id: string; name: string; email: string } | null;
     preferredDate: Date;
+    preferredEndDate: Date | null;
     preferredTime: string;
     address: string;
     specialInstructions: string | null;
@@ -117,6 +118,7 @@ export default async function AdminAssignmentsPage() {
     supervisorId: booking.supervisorId,
     supervisor: booking.supervisor,
     preferredDate: booking.preferredDate.toISOString(),
+    preferredEndDate: booking.preferredEndDate?.toISOString() ?? null,
     preferredTime: booking.preferredTime,
     address: booking.address,
     specialInstructions: booking.specialInstructions,

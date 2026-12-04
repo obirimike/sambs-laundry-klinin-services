@@ -66,7 +66,7 @@ export default function Footer() {
             </li>
             <li>
               <a href="mailto:info@sambservices.com" className="hover:text-white transition">
-                info@sambsklining.com
+                info@sambsklinin.com
               </a>
             </li>
             <li className="pt-2 text-xs text-slate-500">

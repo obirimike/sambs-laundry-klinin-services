@@ -16,6 +16,7 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 type Props = {
   title: string;
@@ -131,8 +132,12 @@ export default function SupervisorJobsView({
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays size={13} />
-                        {formatDate(booking.preferredDate)} at{" "}
-                        {booking.preferredTime}
+                        {formatBookingDateRange(
+                          booking.preferredDate,
+                          booking.preferredEndDate,
+                          { style: "short", includeDuration: true }
+                        )}{" "}
+                        at {booking.preferredTime}
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Users size={13} />

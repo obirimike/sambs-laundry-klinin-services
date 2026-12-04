@@ -13,6 +13,7 @@ import {
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 import NavBar from "@/components/layout/NavBar";
 import Footer from "@/components/layout/Footer";
 import ReviewForm from "@/components/account/ReviewForm";
@@ -214,7 +215,11 @@ export default async function BookingHistoryPage() {
                         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
                           <span className="inline-flex items-center gap-2">
                             <CalendarDays size={16} />
-                            {formatDate(booking.preferredDate)}
+                            {formatBookingDateRange(
+                              booking.preferredDate,
+                              booking.preferredEndDate,
+                              { style: "short", includeDuration: true }
+                            )}
                           </span>
                           <span className="inline-flex items-center gap-2">
                             <Clock3 size={16} />
@@ -241,7 +246,8 @@ export default async function BookingHistoryPage() {
                           bookingNumber={booking.bookingNumber}
                           status={booking.status}
                           serviceName={booking.service.name}
-                          currentDate={formatDate(booking.preferredDate)}
+                          currentDate={booking.preferredDate.toISOString()}
+                          currentEndDate={booking.preferredEndDate?.toISOString() ?? null}
                           currentTime={booking.preferredTime}
                           compact={true}
                         />

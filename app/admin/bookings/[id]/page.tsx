@@ -21,6 +21,10 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import {
+  getBookingDurationDays,
+  isMultiDayBooking,
+} from "@/lib/booking-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -148,8 +152,18 @@ export default async function AdminBookingDetailPage({
     bookingNumber: booking.bookingNumber,
     serviceName: booking.service.name,
     preferredDate: booking.preferredDate,
+    preferredEndDate: booking.preferredEndDate,
     preferredTime: booking.preferredTime,
   });
+
+  const multiDay = isMultiDayBooking(
+    booking.preferredDate,
+    booking.preferredEndDate
+  );
+  const durationDays = getBookingDurationDays(
+    booking.preferredDate,
+    booking.preferredEndDate
+  );
 
   const bStatus = formatBookingStatus(booking.status);
   const sStatus = formatSupervisionStatus(booking.supervisionStatus);
@@ -250,10 +264,19 @@ export default async function AdminBookingDetailPage({
                 value={booking.service.description}
               />
               <Detail
-                label="Preferred date"
+                label={multiDay ? "Start date" : "Preferred date"}
                 value={formatDate(booking.preferredDate)}
               />
-              <Detail label="Preferred time" value={booking.preferredTime} />
+              {multiDay && booking.preferredEndDate && (
+                <Detail
+                  label="End date"
+                  value={`${formatDate(booking.preferredEndDate)} (${durationDays} days)`}
+                />
+              )}
+              <Detail
+                label={multiDay ? "Daily start time" : "Preferred time"}
+                value={booking.preferredTime}
+              />
               <Detail label="Property type" value={booking.propertyType} />
               <Detail label="Number of rooms" value={booking.numberOfRooms} />
               <Detail label="Estimated size" value={booking.estimatedSize} />

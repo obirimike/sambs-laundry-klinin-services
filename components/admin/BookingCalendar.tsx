@@ -10,15 +10,27 @@ import {
   MapPin,
 } from "lucide-react";
 
+import {
+  formatBookingDateRange,
+  getBookingDurationDays,
+} from "@/lib/booking-schedule";
+
 type Booking = {
   id: string;
   bookingNumber: string;
   preferredDate: string;
+  preferredEndDate?: string | null;
   preferredTime: string;
   status: string;
   address: string;
   customer: { name: string | null; email: string | null };
   service: { name: string; category: string };
+};
+
+type CalendarBookingEntry = {
+  booking: Booking;
+  dayIndex: number;
+  totalDays: number;
 };
 
 type ViewMode = "month" | "week" | "day";
@@ -132,18 +144,32 @@ export default function BookingCalendar({
   }, [currentDate, view]);
 
   const bookingsByDate = useMemo(() => {
-    const groups = new Map<string, Booking[]>();
+    const groups = new Map<string, CalendarBookingEntry[]>();
 
     for (const booking of filteredBookings) {
-      const key = dateKey(parseLocalDate(booking.preferredDate));
-      const existing = groups.get(key) ?? [];
-      existing.push(booking);
-      groups.set(key, existing);
+      const start = parseLocalDate(booking.preferredDate);
+      const totalDays = getBookingDurationDays(
+        booking.preferredDate,
+        booking.preferredEndDate
+      );
+
+      for (let i = 0; i < totalDays; i++) {
+        const current = new Date(start);
+        current.setDate(start.getDate() + i);
+        const key = dateKey(current);
+        const existing = groups.get(key) ?? [];
+        existing.push({
+          booking,
+          dayIndex: i + 1,
+          totalDays,
+        });
+        groups.set(key, existing);
+      }
     }
 
     for (const dayBookings of groups.values()) {
       dayBookings.sort((a, b) =>
-        a.preferredTime.localeCompare(b.preferredTime),
+        a.booking.preferredTime.localeCompare(b.booking.preferredTime),
       );
     }
 
@@ -331,16 +357,21 @@ export default function BookingCalendar({
                   </span>
 
                   <div className="mt-1 space-y-1">
-                    {dayBookings.slice(0, 2).map((booking) => (
+                    {dayBookings.slice(0, 2).map(({ booking, dayIndex, totalDays }) => (
                       <span
-                        key={booking.id}
+                        key={`${booking.id}-${dayIndex}`}
                         className={`block truncate rounded px-1.5 py-1 text-[10px] font-semibold sm:text-xs ${
                           statusStyles[booking.status] ??
                           "bg-slate-100 text-slate-700"
                         }`}
-                        title={`${booking.preferredTime} · ${booking.service.name}`}
+                        title={`${booking.preferredTime} · ${booking.service.name}${
+                          totalDays > 1 ? ` (Day ${dayIndex}/${totalDays})` : ""
+                        }`}
                       >
-                        {booking.preferredTime} {booking.service.name}
+                        {totalDays > 1
+                          ? `[D${dayIndex}/${totalDays}] `
+                          : `${booking.preferredTime} `}
+                        {booking.service.name}
                       </span>
                     ))}
 
@@ -384,13 +415,20 @@ export default function BookingCalendar({
                     </p>
                   ) : (
                     <div className="divide-y divide-slate-100">
-                      {dayBookings.map((booking) => (
-                        <article key={booking.id} className="p-4">
+                      {dayBookings.map(({ booking, dayIndex, totalDays }) => (
+                        <article key={`${booking.id}-${dayIndex}`} className="p-4">
                           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                             <div className="min-w-0">
-                              <p className="font-bold text-slate-900">
-                                {booking.service.name}
-                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-bold text-slate-900">
+                                  {booking.service.name}
+                                </p>
+                                {totalDays > 1 && (
+                                  <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-800">
+                                    Day {dayIndex} of {totalDays}
+                                  </span>
+                                )}
+                              </div>
                               <p className="mt-1 text-sm text-slate-500">
                                 {booking.customer.name ||
                                   booking.customer.email ||
@@ -399,7 +437,15 @@ export default function BookingCalendar({
                               </p>
                               <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
                                 <Clock size={15} />
-                                {formatTime(booking.preferredTime)}
+                                <span>
+                                  {formatTime(booking.preferredTime)}
+                                  {totalDays > 1 &&
+                                    ` · ${formatBookingDateRange(
+                                      booking.preferredDate,
+                                      booking.preferredEndDate,
+                                      { style: "short", includeDuration: true }
+                                    )}`}
+                                </span>
                               </p>
                               <p className="mt-1 flex items-start gap-2 text-sm text-slate-600">
                                 <MapPin size={15} className="mt-0.5 shrink-0" />

@@ -14,6 +14,7 @@ import {
   CleaningDetails,
   DomesticSupportDetails,
   PestControlDetails,
+  getCleaningPackageKind,
 } from "@/lib/booking-types";
 import { AlertCircle, RotateCcw } from "lucide-react";
 
@@ -67,7 +68,6 @@ export default function BookingForm({
   });
   // Category specific question answers with repeat prefill
   const [laundryData, setLaundryData] = useState<LaundryDetails>(() => ({
-    laundryServiceType: "wash_and_fold",
     quantityEstimated: "1_to_2_bags",
     collectionPreference: "pickup_and_delivery",
     ...(repeatData?.category === "LAUNDRY" && repeatData.serviceDetails
@@ -97,10 +97,8 @@ export default function BookingForm({
 
   const [pestData, setPestData] = useState<PestControlDetails>(() => ({
     pestType: ["Cockroaches"],
-    infestationLevel: "moderate",
     treatmentArea: "indoor_and_outdoor",
     hasPetsOrChildren: false,
-    previousTreatment: "never",
     propertyType: repeatData?.propertyType,
     estimatedSize: repeatData?.estimatedSize,
     ...(repeatData?.category === "PEST_CONTROL" && repeatData.serviceDetails
@@ -110,6 +108,7 @@ export default function BookingForm({
 
   // Schedule & Location
   const [preferredDate, setPreferredDate] = useState("");
+  const [preferredEndDate, setPreferredEndDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
   const [address, setAddress] = useState(() => repeatData?.address || "");
   const [specialInstructions, setSpecialInstructions] = useState(
@@ -169,7 +168,13 @@ export default function BookingForm({
     }
 
     if (!preferredDate || !preferredTime || !address) {
-      setError("Please fill in preferred date, time, and address.");
+      setError("Please fill in preferred start date, time, and address.");
+      setCurrentStep(3);
+      return;
+    }
+
+    if (preferredEndDate && preferredEndDate < preferredDate) {
+      setError("The service end date cannot be earlier than the start date.");
       setCurrentStep(3);
       return;
     }
@@ -187,12 +192,48 @@ export default function BookingForm({
         case "LAUNDRY":
           categoryDetails = { ...laundryData };
           break;
-        case "CLEANING":
-          categoryDetails = { ...cleaningData };
-          topPropertyType = cleaningData.propertyType;
-          topRooms = cleaningData.numberOfRooms;
-          topSize = cleaningData.estimatedSize;
+        case "CLEANING": {
+          const cleaningKind = getCleaningPackageKind(
+            selectedService.slug,
+            selectedService.name
+          );
+          if (cleaningKind === "carpet") {
+            categoryDetails = {
+              cleaningType: cleaningData.cleaningType || "carpet",
+              carpetScope: cleaningData.carpetScope,
+              cleaningNotes: cleaningData.cleaningNotes,
+            };
+          } else if (cleaningKind === "upholstery") {
+            categoryDetails = {
+              cleaningType: cleaningData.cleaningType || "upholstery",
+              upholsteryItems: cleaningData.upholsteryItems,
+              upholsteryCount: cleaningData.upholsteryCount,
+              cleaningNotes: cleaningData.cleaningNotes,
+            };
+          } else if (cleaningKind === "event") {
+            categoryDetails = {
+              cleaningType: cleaningData.cleaningType || "pre_event",
+              venueType: cleaningData.venueType,
+              guestCapacity: cleaningData.guestCapacity,
+              cleaningNotes: cleaningData.cleaningNotes,
+            };
+            topPropertyType = cleaningData.venueType;
+            topSize = cleaningData.guestCapacity;
+          } else {
+            categoryDetails = {
+              cleaningType: cleaningData.cleaningType,
+              frequency: cleaningData.frequency,
+              propertyType: cleaningData.propertyType,
+              numberOfRooms: cleaningData.numberOfRooms,
+              estimatedSize: cleaningData.estimatedSize,
+              focusAreas: cleaningData.focusAreas,
+            };
+            topPropertyType = cleaningData.propertyType;
+            topRooms = cleaningData.numberOfRooms;
+            topSize = cleaningData.estimatedSize;
+          }
           break;
+        }
         case "DOMESTIC_SUPPORT":
           categoryDetails = { ...domesticData };
           break;
@@ -209,6 +250,10 @@ export default function BookingForm({
         body: JSON.stringify({
           serviceId: selectedService.id,
           preferredDate,
+          preferredEndDate:
+            preferredEndDate && preferredEndDate > preferredDate
+              ? preferredEndDate
+              : undefined,
           preferredTime,
           address,
           propertyType: topPropertyType,
@@ -298,7 +343,16 @@ export default function BookingForm({
           pestData={pestData}
           onUpdateLaundry={(u) => setLaundryData((p) => ({ ...p, ...u }))}
           onUpdateCleaning={(u) => setCleaningData((p) => ({ ...p, ...u }))}
-          onUpdateDomestic={(u) => setDomesticData((p) => ({ ...p, ...u }))}
+          onUpdateDomestic={(u) => {
+            setDomesticData((p) => ({ ...p, ...u }));
+            if (!preferredTime && u.schedulePreference) {
+              if (u.schedulePreference === "morning" || u.schedulePreference === "full_day") {
+                setPreferredTime("08:00");
+              } else if (u.schedulePreference === "afternoon") {
+                setPreferredTime("12:00");
+              }
+            }
+          }}
           onUpdatePest={(u) => setPestData((p) => ({ ...p, ...u }))}
           onNext={() => setCurrentStep(3)}
           onBack={() => setCurrentStep(1)}
@@ -308,11 +362,14 @@ export default function BookingForm({
       {/* Step 3: Schedule & Address */}
       {currentStep === 3 && (
         <StepScheduleLocation
+          category={selectedService?.category || selectedCategory || undefined}
           preferredDate={preferredDate}
+          preferredEndDate={preferredEndDate}
           preferredTime={preferredTime}
           address={address}
           specialInstructions={specialInstructions}
           onChangeDate={setPreferredDate}
+          onChangeEndDate={setPreferredEndDate}
           onChangeTime={setPreferredTime}
           onChangeAddress={setAddress}
           onChangeSpecialInstructions={setSpecialInstructions}
@@ -331,6 +388,7 @@ export default function BookingForm({
           domesticData={domesticData}
           pestData={pestData}
           preferredDate={preferredDate}
+          preferredEndDate={preferredEndDate}
           preferredTime={preferredTime}
           address={address}
           specialInstructions={specialInstructions}

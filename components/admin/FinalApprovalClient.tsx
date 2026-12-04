@@ -13,6 +13,7 @@ import {
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import FeedbackModal from "@/components/ui/FeedbackModal";
 import { formatAssignmentStatus, formatSupervisionStatus } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export type ApprovalBookingRecord = {
   id: string;
@@ -20,6 +21,7 @@ export type ApprovalBookingRecord = {
   status: string;
   supervisionStatus: string;
   preferredDate: string;
+  preferredEndDate?: string | null;
   preferredTime: string;
   address: string;
   finalApprovedAt: string | null;
@@ -274,8 +276,12 @@ export default function FinalApprovalClient({
                     </div>
                     <p className="mt-1 text-sm font-medium text-slate-700">
                       {booking.service.name} · {booking.customer.name} ·{" "}
-                      {formatDate(booking.preferredDate)} at{" "}
-                      {booking.preferredTime}
+                      {formatBookingDateRange(
+                        booking.preferredDate,
+                        booking.preferredEndDate,
+                        { style: "short", includeDuration: true }
+                      )}{" "}
+                      at {booking.preferredTime}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {booking.address}

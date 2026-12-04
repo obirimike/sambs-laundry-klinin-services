@@ -6,6 +6,7 @@ export type SupervisedBookingDTO = {
   status: string;
   supervisionStatus: string;
   preferredDate: string;
+  preferredEndDate?: string | null;
   preferredTime: string;
   address: string;
   specialInstructions: string | null;
@@ -64,6 +65,7 @@ interface RawSupervisedBooking {
   status: string;
   supervisionStatus: string;
   preferredDate: Date;
+  preferredEndDate: Date | null;
   preferredTime: string;
   address: string;
   specialInstructions: string | null;
@@ -110,6 +112,7 @@ function serializeBooking(b: RawSupervisedBooking): SupervisedBookingDTO {
     status: b.status,
     supervisionStatus: b.supervisionStatus,
     preferredDate: b.preferredDate.toISOString(),
+    preferredEndDate: b.preferredEndDate?.toISOString() ?? null,
     preferredTime: b.preferredTime,
     address: b.address,
     specialInstructions: b.specialInstructions ?? null,

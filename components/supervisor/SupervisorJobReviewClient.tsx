@@ -22,6 +22,7 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("en-GH", {
@@ -258,7 +259,11 @@ export default function SupervisorJobReviewClient({
             <div>
               <p className="text-xs font-semibold text-slate-500">Schedule</p>
               <p className="font-medium text-slate-900">
-                {formatDate(booking.preferredDate)}
+                {formatBookingDateRange(
+                  booking.preferredDate,
+                  booking.preferredEndDate,
+                  { style: "long", includeDuration: true }
+                )}
               </p>
               <p className="text-xs text-slate-500">{booking.preferredTime}</p>
             </div>

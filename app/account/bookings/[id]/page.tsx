@@ -18,6 +18,10 @@ import {
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatAssignmentStatus } from "@/lib/workflow";
+import {
+  getBookingDurationDays,
+  isMultiDayBooking,
+} from "@/lib/booking-schedule";
 import NavBar from "@/components/layout/NavBar";
 import Footer from "@/components/layout/Footer";
 import ServiceDetailsViewer from "@/components/booking/ServiceDetailsViewer";
@@ -144,6 +148,14 @@ export default async function BookingDetailsPage({
   }
 
   const isLaundry = booking.service.category === "LAUNDRY";
+  const multiDay = isMultiDayBooking(
+    booking.preferredDate,
+    booking.preferredEndDate
+  );
+  const durationDays = getBookingDurationDays(
+    booking.preferredDate,
+    booking.preferredEndDate
+  );
 
   return (
     <>
@@ -204,30 +216,50 @@ export default async function BookingDetailsPage({
                 bookingNumber={booking.bookingNumber}
                 status={booking.status}
                 serviceName={booking.service.name}
-                currentDate={formatDate(booking.preferredDate)}
+                currentDate={booking.preferredDate.toISOString()}
+                currentEndDate={booking.preferredEndDate?.toISOString() ?? null}
                 currentTime={booking.preferredTime}
               />
             </div>
 
             <section className="mt-8">
-              <h2 className="text-lg font-bold text-slate-900">
-                Requested schedule
-              </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Requested schedule
+                </h2>
+                {multiDay && (
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
+                    {durationDays}-Day Duration
+                  </span>
+                )}
+              </div>
+              <div className={`mt-4 grid gap-4 ${multiDay ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 <div className="rounded-2xl border border-slate-200 p-4">
                   <div className="flex items-center gap-2 text-sm text-slate-500">
                     <CalendarDays size={17} />
-                    Preferred date
+                    {multiDay ? "Start date" : "Preferred date"}
                   </div>
                   <p className="mt-2 font-semibold text-slate-900">
                     {formatDate(booking.preferredDate)}
                   </p>
                 </div>
 
+                {multiDay && booking.preferredEndDate && (
+                  <div className="rounded-2xl border border-slate-200 p-4">
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <CalendarDays size={17} />
+                      End date
+                    </div>
+                    <p className="mt-2 font-semibold text-slate-900">
+                      {formatDate(booking.preferredEndDate)}
+                    </p>
+                  </div>
+                )}
+
                 <div className="rounded-2xl border border-slate-200 p-4">
                   <div className="flex items-center gap-2 text-sm text-slate-500">
                     <Clock3 size={17} />
-                    Preferred time
+                    {multiDay ? "Preferred start time" : "Preferred time"}
                   </div>
                   <p className="mt-2 font-semibold text-slate-900">
                     {booking.preferredTime}

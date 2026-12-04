@@ -145,8 +145,8 @@ export default function Terms() {
             <div className="mt-3 rounded-2xl bg-slate-50 p-4 border border-slate-200/80 space-y-2 text-sm">
               <div className="flex items-center gap-2 text-slate-700">
                 <Mail size={16} className="text-blue-700 shrink-0" />
-                <a href="mailto:info@sambsklining.com" className="font-semibold text-blue-900 hover:underline">
-                  info@sambsklining.com
+                <a href="mailto:info@sambsklinin.com" className="font-semibold text-blue-900 hover:underline">
+                  info@sambsklinin.com
                 </a>
               </div>
               <div className="flex items-center gap-2 text-slate-700">

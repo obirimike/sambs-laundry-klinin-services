@@ -30,6 +30,7 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export type StaffAssignmentItem = {
   id: string;
@@ -45,6 +46,7 @@ export type StaffAssignmentItem = {
     status: string;
     supervisionStatus: string;
     preferredDate: string;
+    preferredEndDate?: string | null;
     preferredTime: string;
     address: string;
     specialInstructions: string | null;
@@ -548,8 +550,12 @@ export default function StaffWorkspaceClient({
                           className="shrink-0 text-slate-400"
                         />
                         <span className="tabular-nums">
-                          {formatDate(booking.preferredDate)} ·{" "}
-                          {booking.preferredTime}
+                          {formatBookingDateRange(
+                            booking.preferredDate,
+                            booking.preferredEndDate,
+                            { style: "weekday", includeDuration: true }
+                          )}{" "}
+                          · {booking.preferredTime}
                         </span>
                       </div>
 

@@ -15,6 +15,7 @@ import {
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -182,7 +183,12 @@ export default async function StaffAssignmentDetailPage({ params }: Props) {
               <div className="flex items-center gap-2 text-slate-700">
                 <CalendarDays size={16} className="text-slate-400" />
                 <span>
-                  {formatDate(booking.preferredDate)} · {booking.preferredTime}
+                  {formatBookingDateRange(
+                    booking.preferredDate,
+                    booking.preferredEndDate,
+                    { style: "weekday", includeDuration: true }
+                  )}{" "}
+                  · {booking.preferredTime}
                 </span>
               </div>
               <div className="flex items-start gap-2 text-slate-700">

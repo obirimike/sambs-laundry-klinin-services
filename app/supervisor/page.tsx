@@ -16,6 +16,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSupervisedBookings } from "@/lib/supervisor-data";
 import { formatBookingStatus, formatSupervisionStatus } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -257,7 +258,12 @@ export default async function SupervisorOverviewPage() {
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500">
                         {job.assignments.length} assigned staff ·{" "}
-                        {formatDate(job.preferredDate)} at {job.preferredTime}
+                        {formatBookingDateRange(
+                          job.preferredDate,
+                          job.preferredEndDate,
+                          { style: "short", includeDuration: true }
+                        )}{" "}
+                        at {job.preferredTime}
                       </p>
                       {job.supervisionStatus === "RETURNED_BY_ADMIN" &&
                         job.finalApprovalNote && (
@@ -345,7 +351,11 @@ export default async function SupervisorOverviewPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays size={12} />
-                        {formatDate(job.preferredDate)}
+                        {formatBookingDateRange(
+                          job.preferredDate,
+                          job.preferredEndDate,
+                          { style: "short", includeDuration: true }
+                        )}
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Users size={12} />

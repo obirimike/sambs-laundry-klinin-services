@@ -5,12 +5,23 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { suspendedAccountResponse } from "@/lib/account-access";
 import { limitRequest, rateLimitHeaders } from "@/lib/rate-limit";
+import {
+  getBookingDurationDays,
+  parseUtcNoonDate,
+} from "@/lib/booking-schedule";
 import { Prisma } from "@prisma/client";
+
+const MAX_BOOKING_DURATION_DAYS = 365;
 
 const bookingSchema = z
   .object({
     serviceId: z.string().uuid(),
     preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    preferredEndDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional(),
     preferredTime: z.string().regex(/^\d{2}:\d{2}$/),
     address: z.string().trim().min(5).max(500),
     propertyType: z.string().trim().max(100).optional(),
@@ -95,19 +106,10 @@ export async function POST(request: Request) {
 
     const input = parsed.data;
 
-    const [year, month, day] = input.preferredDate.split("-").map(Number);
     const [hours, minutes] = input.preferredTime.split(":").map(Number);
 
     // Validate the actual calendar date and 24-hour time.
-    const preferredDate = new Date(
-      Date.UTC(year, month - 1, day, 12, 0, 0)
-    );
-
-    const dateIsValid =
-      Number.isFinite(preferredDate.getTime()) &&
-      preferredDate.getUTCFullYear() === year &&
-      preferredDate.getUTCMonth() === month - 1 &&
-      preferredDate.getUTCDate() === day;
+    const preferredDate = parseUtcNoonDate(input.preferredDate);
 
     const timeIsValid =
       hours >= 0 &&
@@ -115,7 +117,7 @@ export async function POST(request: Request) {
       minutes >= 0 &&
       minutes <= 59;
 
-    if (!dateIsValid || !timeIsValid) {
+    if (!preferredDate || !timeIsValid) {
       return NextResponse.json(
         { message: "Please provide a valid preferred date and time." },
         { status: 400 }
@@ -125,9 +127,39 @@ export async function POST(request: Request) {
     // Compare date-only values using the business's local calendar date.
     if (input.preferredDate < getTodayInGhana()) {
       return NextResponse.json(
-        { message: "The preferred date cannot be in the past." },
+        { message: "The preferred start date cannot be in the past." },
         { status: 400 }
       );
+    }
+
+    let preferredEndDate: Date | null = null;
+    if (input.preferredEndDate && input.preferredEndDate !== input.preferredDate) {
+      const parsedEndDate = parseUtcNoonDate(input.preferredEndDate);
+      if (!parsedEndDate) {
+        return NextResponse.json(
+          { message: "Please provide a valid service end date." },
+          { status: 400 }
+        );
+      }
+
+      if (input.preferredEndDate < input.preferredDate) {
+        return NextResponse.json(
+          { message: "The service end date cannot be earlier than the start date." },
+          { status: 400 }
+        );
+      }
+
+      const durationDays = getBookingDurationDays(preferredDate, parsedEndDate);
+      if (durationDays > MAX_BOOKING_DURATION_DAYS) {
+        return NextResponse.json(
+          {
+            message: `Booking duration cannot exceed ${MAX_BOOKING_DURATION_DAYS} days.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      preferredEndDate = parsedEndDate;
     }
 
     // Never trust service availability based only on the frontend.
@@ -160,6 +192,7 @@ export async function POST(request: Request) {
         customerId: session.user.id,
         serviceId: service.id,
         preferredDate,
+        preferredEndDate,
         preferredTime: input.preferredTime,
         address: input.address,
         propertyType: input.propertyType || null,
@@ -174,6 +207,7 @@ export async function POST(request: Request) {
         bookingNumber: true,
         status: true,
         preferredDate: true,
+        preferredEndDate: true,
         preferredTime: true,
         createdAt: true,
       },

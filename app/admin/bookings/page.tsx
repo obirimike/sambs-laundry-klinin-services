@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ClipboardList, UserCheck, Users } from "lucide-r
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatBookingStatus, formatSupervisionStatus } from "@/lib/workflow";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -185,6 +186,7 @@ export default async function AdminBookingsPage({
                 status: string;
                 supervisionStatus: string;
                 preferredDate: Date;
+                preferredEndDate: Date | null;
                 preferredTime: string;
                 createdAt: Date;
                 customer: { name: string; email: string };
@@ -252,7 +254,12 @@ export default async function AdminBookingsPage({
 
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="text-sm font-medium text-slate-700 tabular-nums">
-                      {formatDate(booking.preferredDate)} · {booking.preferredTime}
+                      {formatBookingDateRange(
+                        booking.preferredDate,
+                        booking.preferredEndDate,
+                        { style: "short", includeDuration: true }
+                      )}{" "}
+                      · {booking.preferredTime}
                     </span>
                     <ArrowRight size={17} className="text-slate-400" />
                   </div>

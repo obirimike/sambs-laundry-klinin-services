@@ -768,6 +768,16 @@
                   }
                 }
               },
+              "preferredEndDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "preferredTime": {
                 "nullable": false,
                 "type": {
@@ -944,6 +954,9 @@
                 },
                 "preferredDate": {
                   "column": "preferredDate"
+                },
+                "preferredEndDate": {
+                  "column": "preferredEndDate"
                 },
                 "preferredTime": {
                   "column": "preferredTime"
@@ -3360,6 +3373,14 @@
                     "precision": 3
                   }
                 },
+                "preferredEndDate": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "preferredTime": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3466,6 +3487,14 @@
                   ],
                   "name": "Booking_preferredDate_idx_b64d9501",
                   "prefix": "Booking_preferredDate_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "preferredEndDate"
+                  ],
+                  "name": "Booking_preferredEndDate_idx_66fda929",
+                  "prefix": "Booking_preferredEndDate_idx",
                   "unique": false
                 },
                 {
@@ -5310,7 +5339,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2ac012ba75bde89c149523a0e4f4df0afeff40621a3c59669a661bf693b7ec8b"
+    "storageHash": "00ed2a2eb5345c4cb019c0824cac52b116918dbe824fbad4b1cbe0f419297e7e"
   },
   "execution": {
     "executionHash": "65d4074bd5789046f43b2cd7d1fa52743c5d47bf831caea7304a30ce26e4cd95",

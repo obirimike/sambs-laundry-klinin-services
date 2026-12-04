@@ -37,6 +37,7 @@ export default async function StaffDashboardPage() {
             status: true,
             supervisionStatus: true,
             preferredDate: true,
+            preferredEndDate: true,
             preferredTime: true,
             address: true,
             specialInstructions: true,
@@ -111,6 +112,7 @@ export default async function StaffDashboardPage() {
       status: string;
       supervisionStatus: string;
       preferredDate: Date;
+      preferredEndDate: Date | null;
       preferredTime: string;
       address: string;
       specialInstructions: string | null;
@@ -167,6 +169,7 @@ export default async function StaffDashboardPage() {
         status: a.booking.status,
         supervisionStatus: a.booking.supervisionStatus,
         preferredDate: a.booking.preferredDate.toISOString(),
+        preferredEndDate: a.booking.preferredEndDate?.toISOString() ?? null,
         preferredTime: a.booking.preferredTime,
         address: a.booking.address,
         specialInstructions: a.booking.specialInstructions,

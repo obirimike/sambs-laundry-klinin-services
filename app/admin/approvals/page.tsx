@@ -13,6 +13,7 @@ interface RawApprovalBooking {
   status: string;
   supervisionStatus: string;
   preferredDate: Date;
+  preferredEndDate: Date | null;
   preferredTime: string;
   address: string;
   finalApprovedAt: Date | null;
@@ -53,6 +54,7 @@ function serializeBooking(booking: RawApprovalBooking): ApprovalBookingRecord {
     status: booking.status,
     supervisionStatus: booking.supervisionStatus,
     preferredDate: booking.preferredDate.toISOString(),
+    preferredEndDate: booking.preferredEndDate?.toISOString() ?? null,
     preferredTime: booking.preferredTime,
     address: booking.address,
     finalApprovedAt: booking.finalApprovedAt?.toISOString() ?? null,

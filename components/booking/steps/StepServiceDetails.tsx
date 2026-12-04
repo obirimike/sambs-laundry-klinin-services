@@ -242,10 +242,10 @@ export default function StepServiceDetails({
               </span>
             </div>
             <h2 className="mt-1.5 text-xl font-black text-slate-900 sm:text-2xl">
-              Customize Details for {selectedService.name}
+              Quick Details for {selectedService.name}
             </h2>
             <p className="mt-0.5 text-xs sm:text-sm font-medium text-slate-600">
-              Provide necessary parameters so we can accurately estimate the team and preparation needed.
+              Just a couple of quick answers so our team can prepare accurately — extra details are optional.
             </p>
           </div>
 
@@ -259,6 +259,7 @@ export default function StepServiceDetails({
             )}
             {selectedCategory === "CLEANING" && (
               <CleaningQuestions
+                serviceSlug={selectedService.slug}
                 serviceName={selectedService.name}
                 data={cleaningData}
                 onChange={onUpdateCleaning}

@@ -111,7 +111,43 @@ export default function ServiceDetailsViewer({
                 <span className="font-bold capitalize">{d.cleaningType.replace(/_/g, " ")}</span>
               </div>
             )}
-            {d.frequency && (
+            {d.carpetScope && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Carpet Quantity:</span>
+                <span className="font-bold">{d.carpetScope}</span>
+              </div>
+            )}
+            {d.upholsteryItems && Array.isArray(d.upholsteryItems) && d.upholsteryItems.length > 0 && (
+              <div className="py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium block mb-1">Upholstery Items:</span>
+                <div className="flex flex-wrap gap-1">
+                  {d.upholsteryItems.map((item) => (
+                    <span key={item} className="rounded-md bg-white border border-blue-200 text-blue-800 px-2 py-0.5 text-[11px] font-semibold">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {d.upholsteryCount && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Pieces / Seats:</span>
+                <span className="font-bold">{d.upholsteryCount}</span>
+              </div>
+            )}
+            {d.venueType && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Venue Type:</span>
+                <span className="font-bold">{d.venueType}</span>
+              </div>
+            )}
+            {d.guestCapacity && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Expected Scale:</span>
+                <span className="font-bold">{d.guestCapacity}</span>
+              </div>
+            )}
+            {d.frequency && d.frequency !== "one_time" && (
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500 font-medium">Frequency:</span>
                 <span className="font-bold capitalize">{d.frequency.replace(/_/g, " ")}</span>
@@ -136,7 +172,7 @@ export default function ServiceDetailsViewer({
               </div>
             )}
             {d.focusAreas && Array.isArray(d.focusAreas) && d.focusAreas.length > 0 && (
-              <div className="py-1">
+              <div className="py-1 border-b border-slate-100">
                 <span className="text-slate-500 font-medium block mb-1">Priority Focus Areas:</span>
                 <div className="flex flex-wrap gap-1">
                   {d.focusAreas.map((area) => (
@@ -145,6 +181,14 @@ export default function ServiceDetailsViewer({
                     </span>
                   ))}
                 </div>
+              </div>
+            )}
+            {d.cleaningNotes && (
+              <div className="py-1">
+                <span className="text-slate-500 font-medium block mb-1">Condition / Prep Notes:</span>
+                <p className="rounded-xl bg-white border border-slate-200 p-2.5 text-slate-800 italic leading-relaxed">
+                  &ldquo;{d.cleaningNotes}&rdquo;
+                </p>
               </div>
             )}
           </div>
@@ -205,6 +249,12 @@ export default function ServiceDetailsViewer({
                     </span>
                   ))}
                 </div>
+              </div>
+            )}
+            {d.estimatedSize && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Property Size:</span>
+                <span className="font-bold">{d.estimatedSize}</span>
               </div>
             )}
             {d.infestationLevel && (

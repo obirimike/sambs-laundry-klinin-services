@@ -19,6 +19,7 @@ type BookingOption = {
   bookingNumber: string;
   status: string;
   preferredDate: string;
+  preferredEndDate?: string | null;
   preferredTime: string;
   customer: {
     name: string;

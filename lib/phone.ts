@@ -121,16 +121,26 @@ export function buildBookingWhatsAppMessage({
   bookingNumber,
   serviceName,
   preferredDate,
+  preferredEndDate,
   preferredTime,
 }: {
   customerName?: string | null;
   bookingNumber: string;
   serviceName: string;
   preferredDate: Date | string;
+  preferredEndDate?: Date | string | null;
   preferredTime?: string | null;
 }): string {
   const name = customerName?.trim() || "Customer";
-  const formattedDate = formatBookingDate(preferredDate);
+  const formattedStart = formatBookingDate(preferredDate);
+  const formattedEnd = preferredEndDate
+    ? formatBookingDate(preferredEndDate)
+    : null;
+  const hasEndDate =
+    Boolean(formattedEnd) && formattedEnd !== formattedStart;
+  const dateText = hasEndDate
+    ? `${formattedStart} to ${formattedEnd}`
+    : formattedStart;
   const timeDetails = preferredTime ? ` at ${preferredTime}` : "";
 
   return [
@@ -138,7 +148,7 @@ export function buildBookingWhatsAppMessage({
     "",
     "This is SAMB's LAUNDRY & KLININ Services.",
     "",
-    `We are contacting you regarding your booking ${bookingNumber} for ${serviceName}, scheduled for ${formattedDate}${timeDetails}.`,
+    `We are contacting you regarding your booking ${bookingNumber} for ${serviceName}, scheduled for ${dateText}${timeDetails}.`,
     "",
     "Please contact us if you have any questions.",
     "",

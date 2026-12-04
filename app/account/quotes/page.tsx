@@ -59,6 +59,7 @@ export default async function AccountQuotesPage() {
           bookingNumber: true,
           status: true,
           preferredDate: true,
+          preferredEndDate: true,
           preferredTime: true,
           service: {
             select: {
@@ -98,6 +99,7 @@ export default async function AccountQuotesPage() {
         bookingNumber: quote.booking.bookingNumber,
         status: quote.booking.status,
         preferredDate: quote.booking.preferredDate.toISOString(),
+        preferredEndDate: quote.booking.preferredEndDate?.toISOString() ?? null,
         preferredTime: quote.booking.preferredTime,
         service: quote.booking.service,
       },

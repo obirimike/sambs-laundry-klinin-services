@@ -7,8 +7,13 @@ import {
   CleaningDetails,
   DomesticSupportDetails,
   PestControlDetails,
+  getCleaningPackageKind,
 } from "@/lib/booking-types";
 import { Calendar, MapPin, LoaderCircle, Send, ArrowLeft } from "lucide-react";
+import {
+  formatBookingDateRange,
+  getBookingDurationDays,
+} from "@/lib/booking-schedule";
 
 interface StepReviewProps {
   selectedService: ServiceOption;
@@ -17,6 +22,7 @@ interface StepReviewProps {
   domesticData: DomesticSupportDetails;
   pestData: PestControlDetails;
   preferredDate: string;
+  preferredEndDate?: string;
   preferredTime: string;
   address: string;
   specialInstructions: string;
@@ -33,6 +39,7 @@ export default function StepReview({
   domesticData,
   pestData,
   preferredDate,
+  preferredEndDate,
   preferredTime,
   address,
   specialInstructions,
@@ -96,7 +103,109 @@ export default function StepReview({
           </div>
         );
 
-      case "CLEANING":
+      case "CLEANING": {
+        const cleaningKind = getCleaningPackageKind(
+          selectedService.slug,
+          selectedService.name
+        );
+
+        if (cleaningKind === "carpet") {
+          return (
+            <div className="space-y-2 text-sm text-slate-700">
+              {cleaningData.carpetScope && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Carpet Quantity:</span>
+                  <span className="font-semibold">{cleaningData.carpetScope}</span>
+                </div>
+              )}
+              {cleaningData.cleaningNotes && (
+                <div className="py-1">
+                  <span className="text-slate-500 block">Condition / Stain Notes:</span>
+                  <p className="mt-1 text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-lg">
+                    &ldquo;{cleaningData.cleaningNotes}&rdquo;
+                  </p>
+                </div>
+              )}
+              {!cleaningData.carpetScope && !cleaningData.cleaningNotes && (
+                <p className="text-xs text-slate-500">Standard carpet cleaning request.</p>
+              )}
+            </div>
+          );
+        }
+
+        if (cleaningKind === "upholstery") {
+          return (
+            <div className="space-y-2 text-sm text-slate-700">
+              {cleaningData.upholsteryItems && cleaningData.upholsteryItems.length > 0 && (
+                <div className="py-1 border-b border-slate-100">
+                  <span className="text-slate-500 block mb-1">Items to Clean:</span>
+                  <div className="flex flex-wrap gap-1">
+                    {cleaningData.upholsteryItems.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-md bg-blue-50 text-blue-800 px-2 py-0.5 text-xs font-medium"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {cleaningData.upholsteryCount && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Pieces / Seats:</span>
+                  <span className="font-semibold">{cleaningData.upholsteryCount}</span>
+                </div>
+              )}
+              {cleaningData.cleaningNotes && (
+                <div className="py-1">
+                  <span className="text-slate-500 block">Material / Stain Notes:</span>
+                  <p className="mt-1 text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-lg">
+                    &ldquo;{cleaningData.cleaningNotes}&rdquo;
+                  </p>
+                </div>
+              )}
+              {!cleaningData.upholsteryItems?.length &&
+                !cleaningData.upholsteryCount &&
+                !cleaningData.cleaningNotes && (
+                  <p className="text-xs text-slate-500">Standard upholstery cleaning request.</p>
+                )}
+            </div>
+          );
+        }
+
+        if (cleaningKind === "event") {
+          return (
+            <div className="space-y-2 text-sm text-slate-700">
+              {cleaningData.venueType && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Venue Type:</span>
+                  <span className="font-semibold">{cleaningData.venueType}</span>
+                </div>
+              )}
+              {cleaningData.guestCapacity && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Expected Crowd:</span>
+                  <span className="font-semibold">{cleaningData.guestCapacity}</span>
+                </div>
+              )}
+              {cleaningData.cleaningNotes && (
+                <div className="py-1">
+                  <span className="text-slate-500 block">Event Cleanup Notes:</span>
+                  <p className="mt-1 text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-lg">
+                    &ldquo;{cleaningData.cleaningNotes}&rdquo;
+                  </p>
+                </div>
+              )}
+              {!cleaningData.venueType &&
+                !cleaningData.guestCapacity &&
+                !cleaningData.cleaningNotes && (
+                  <p className="text-xs text-slate-500">Standard event venue cleaning request.</p>
+                )}
+            </div>
+          );
+        }
+
         return (
           <div className="space-y-2 text-sm text-slate-700">
             {cleaningData.cleaningType && (
@@ -107,9 +216,9 @@ export default function StepReview({
                 </span>
               </div>
             )}
-            {cleaningData.frequency && (
+            {cleaningData.frequency && cleaningData.frequency !== "one_time" && (
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Frequency:</span>
+                <span className="text-slate-500">Recurring Plan:</span>
                 <span className="font-semibold capitalize">
                   {cleaningData.frequency.replace(/_/g, " ")}
                 </span>
@@ -150,6 +259,7 @@ export default function StepReview({
             )}
           </div>
         );
+      }
 
       case "DOMESTIC_SUPPORT":
         return (
@@ -211,6 +321,12 @@ export default function StepReview({
                     </span>
                   ))}
                 </div>
+              </div>
+            )}
+            {pestData.estimatedSize && (
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Property Size:</span>
+                <span className="font-semibold">{pestData.estimatedSize}</span>
               </div>
             )}
             {pestData.infestationLevel && (
@@ -315,9 +431,17 @@ export default function StepReview({
               <div className="flex items-start gap-2.5">
                 <Calendar size={18} className="text-blue-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-500">Preferred Date &amp; Time</p>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {getBookingDurationDays(preferredDate, preferredEndDate) > 1
+                      ? "Preferred Service Duration & Time"
+                      : "Preferred Date & Time"}
+                  </p>
                   <p className="font-bold text-slate-900 mt-0.5">
-                    {preferredDate} at {preferredTime}
+                    {formatBookingDateRange(preferredDate, preferredEndDate, {
+                      style: "long",
+                      includeDuration: true,
+                    })}{" "}
+                    at {preferredTime}
                   </p>
                 </div>
               </div>

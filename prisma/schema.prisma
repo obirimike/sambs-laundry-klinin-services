@@ -150,6 +150,7 @@ model Booking {
   status              BookingStatus       @default(PENDING)
 
   preferredDate       DateTime
+  preferredEndDate    DateTime?
   preferredTime       String
 
   address             String
@@ -177,6 +178,7 @@ model Booking {
   @@index([serviceId])
   @@index([status])
   @@index([preferredDate])
+  @@index([preferredEndDate])
 }
 
 model Notification {

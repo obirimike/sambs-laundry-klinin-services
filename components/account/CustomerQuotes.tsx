@@ -5,6 +5,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import FeedbackModal from "@/components/ui/FeedbackModal";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { formatBookingDateRange } from "@/lib/booking-schedule";
 
 type QuoteStatus =
   | "DRAFT"
@@ -40,6 +41,7 @@ type QuoteRecord = {
     bookingNumber: string;
     status: string;
     preferredDate: string;
+    preferredEndDate?: string | null;
     preferredTime: string;
     service: {
       name: string;
@@ -376,8 +378,12 @@ export default function CustomerQuotes({ initialQuotes }: Props) {
                       Booking {quote.booking.bookingNumber}
                     </p>
                     <p className="mt-1 text-sm text-slate-500">
-                      Requested service date:{" "}
-                      {dateLabel(quote.booking.preferredDate)}
+                      Requested service schedule:{" "}
+                      {formatBookingDateRange(
+                        quote.booking.preferredDate,
+                        quote.booking.preferredEndDate,
+                        { style: "short", includeDuration: true }
+                      )}
                     </p>
                   </div>
 

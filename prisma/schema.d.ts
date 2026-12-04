@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2ac012ba75bde89c149523a0e4f4df0afeff40621a3c59669a661bf693b7ec8b'>;
+  StorageHashBase<'00ed2a2eb5345c4cb019c0824cac52b116918dbe824fbad4b1cbe0f419297e7e'>;
 export type ExecutionHash =
   ExecutionHashBase<'65d4074bd5789046f43b2cd7d1fa52743c5d47bf831caea7304a30ce26e4cd95'>;
 export type ProfileHash =
@@ -597,6 +597,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Booking']['id'];
     numberOfRooms: FieldOutputTypes['public']['Booking']['numberOfRooms'];
     preferredDate: FieldOutputTypes['public']['Booking']['preferredDate'];
+    preferredEndDate: FieldOutputTypes['public']['Booking']['preferredEndDate'];
     preferredTime: FieldOutputTypes['public']['Booking']['preferredTime'];
     propertyType: FieldOutputTypes['public']['Booking']['propertyType'];
     serviceDetails: FieldOutputTypes['public']['Booking']['serviceDetails'];
@@ -1208,6 +1209,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly preferredEndDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly preferredTime: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1269,6 +1277,12 @@ type ContractBase = Omit<
                   readonly name: 'Booking_preferredDate_idx_b64d9501';
                   readonly prefix: 'Booking_preferredDate_idx';
                   readonly columns: readonly ['preferredDate'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_preferredEndDate_idx_66fda929';
+                  readonly prefix: 'Booking_preferredEndDate_idx';
+                  readonly columns: readonly ['preferredEndDate'];
                   readonly unique: false;
                 },
                 {
@@ -3003,6 +3017,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly preferredEndDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly preferredTime: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3109,6 +3131,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly numberOfRooms: { readonly column: 'numberOfRooms' };
                 readonly preferredDate: { readonly column: 'preferredDate' };
+                readonly preferredEndDate: { readonly column: 'preferredEndDate' };
                 readonly preferredTime: { readonly column: 'preferredTime' };
                 readonly propertyType: { readonly column: 'propertyType' };
                 readonly serviceDetails: { readonly column: 'serviceDetails' };

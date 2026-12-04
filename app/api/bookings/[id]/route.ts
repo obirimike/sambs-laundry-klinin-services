@@ -5,6 +5,13 @@ import { db } from "@/lib/db";
 import { suspendedAccountResponse } from "@/lib/account-access";
 import { writeAudit } from "@/lib/audit";
 import { sendBookingStatusEmail } from "@/lib/emails";
+import {
+  formatBookingDateRange,
+  getBookingDurationDays,
+  parseUtcNoonDate,
+} from "@/lib/booking-schedule";
+
+const MAX_BOOKING_DURATION_DAYS = 365;
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -18,6 +25,11 @@ const patchSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("reschedule"),
     preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    preferredEndDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional(),
     preferredTime: z.string().regex(/^\d{2}:\d{2}$/),
     reason: z.string().trim().max(1000).optional(),
   }),
@@ -206,45 +218,69 @@ export async function PATCH(request: Request, context: RouteContext) {
         );
       }
 
-      const { preferredDate, preferredTime, reason } = parsed.data;
+      const { preferredDate, preferredEndDate, preferredTime, reason } = parsed.data;
 
       // Validate date is not in past
       if (preferredDate < getTodayInGhana()) {
         return NextResponse.json(
-          { message: "The new preferred date cannot be in the past." },
+          { message: "The new preferred start date cannot be in the past." },
           { status: 400 }
         );
       }
 
-      const [year, month, day] = preferredDate.split("-").map(Number);
       const [hours, minutes] = preferredTime.split(":").map(Number);
-
-      const newDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-      const dateIsValid =
-        Number.isFinite(newDate.getTime()) &&
-        newDate.getUTCFullYear() === year &&
-        newDate.getUTCMonth() === month - 1 &&
-        newDate.getUTCDate() === day;
-
+      const newDate = parseUtcNoonDate(preferredDate);
       const timeIsValid = hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
 
-      if (!dateIsValid || !timeIsValid) {
+      if (!newDate || !timeIsValid) {
         return NextResponse.json(
           { message: "Please provide a valid date and time." },
           { status: 400 }
         );
       }
 
+      let newEndDate: Date | null = null;
+      if (preferredEndDate && preferredEndDate !== preferredDate) {
+        const parsedEndDate = parseUtcNoonDate(preferredEndDate);
+        if (!parsedEndDate) {
+          return NextResponse.json(
+            { message: "Please provide a valid service end date." },
+            { status: 400 }
+          );
+        }
+
+        if (preferredEndDate < preferredDate) {
+          return NextResponse.json(
+            { message: "The service end date cannot be earlier than the start date." },
+            { status: 400 }
+          );
+        }
+
+        const durationDays = getBookingDurationDays(newDate, parsedEndDate);
+        if (durationDays > MAX_BOOKING_DURATION_DAYS) {
+          return NextResponse.json(
+            {
+              message: `Booking duration cannot exceed ${MAX_BOOKING_DURATION_DAYS} days.`,
+            },
+            { status: 400 }
+          );
+        }
+
+        newEndDate = parsedEndDate;
+      }
+
       const trimmedReason = reason?.trim();
+      const scheduleLabel = formatBookingDateRange(newDate, newEndDate);
 
       const updated = await db.$transaction(async (tx) => {
         const b = await tx.booking.update({
           where: { id },
           data: {
             preferredDate: newDate,
+            preferredEndDate: newEndDate,
             preferredTime,
             specialInstructions: trimmedReason
-              ? `${booking.specialInstructions ? booking.specialInstructions + "\n\n" : ""}[Rescheduled by Customer to ${preferredDate} at ${preferredTime}]: ${trimmedReason}`
+              ? `${booking.specialInstructions ? booking.specialInstructions + "\n\n" : ""}[Rescheduled by Customer to ${scheduleLabel} at ${preferredTime}]: ${trimmedReason}`
               : booking.specialInstructions,
           },
           select: {
@@ -252,6 +288,7 @@ export async function PATCH(request: Request, context: RouteContext) {
             bookingNumber: true,
             status: true,
             preferredDate: true,
+            preferredEndDate: true,
             preferredTime: true,
           },
         });
@@ -261,14 +298,16 @@ export async function PATCH(request: Request, context: RouteContext) {
           action: "CUSTOMER_RESCHEDULED_BOOKING",
           entityType: "BOOKING",
           entityId: id,
-          reason: trimmedReason || `Rescheduled to ${preferredDate} at ${preferredTime}`,
+          reason: trimmedReason || `Rescheduled to ${scheduleLabel} at ${preferredTime}`,
           changes: {
             before: {
               preferredDate: booking.preferredDate,
+              preferredEndDate: booking.preferredEndDate,
               preferredTime: booking.preferredTime,
             },
             after: {
               preferredDate: newDate,
+              preferredEndDate: newEndDate,
               preferredTime,
             },
           },
@@ -277,21 +316,13 @@ export async function PATCH(request: Request, context: RouteContext) {
         return b;
       });
 
-      // Format date for notification display
-      const formattedDateDisplay = new Intl.DateTimeFormat("en-GH", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(newDate);
-
       // In-app notification
       try {
         await db.notification.create({
           data: {
             userId: booking.customerId,
             title: "Booking Rescheduled",
-            message: `Your appointment for booking #${booking.bookingNumber} (${booking.service.name}) has been updated to ${formattedDateDisplay} at ${preferredTime}.`,
+            message: `Your appointment for booking #${booking.bookingNumber} (${booking.service.name}) has been updated to ${scheduleLabel} at ${preferredTime}.`,
             type: "BOOKING_UPDATE",
           },
         });
@@ -301,7 +332,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
       return NextResponse.json(
         {
-          message: `Your booking has been successfully rescheduled to ${formattedDateDisplay} at ${preferredTime}.`,
+          message: `Your booking has been successfully rescheduled to ${scheduleLabel} at ${preferredTime}.`,
           booking: updated,
         },
         { status: 200 }

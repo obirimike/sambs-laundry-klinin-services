@@ -23,6 +23,7 @@ export default async function AdminCalendarPage() {
       id: true,
       bookingNumber: true,
       preferredDate: true,
+      preferredEndDate: true,
       preferredTime: true,
       status: true,
       address: true,
@@ -45,6 +46,7 @@ export default async function AdminCalendarPage() {
   const bookings = records.map((booking) => ({
     ...booking,
     preferredDate: booking.preferredDate.toISOString(),
+    preferredEndDate: booking.preferredEndDate?.toISOString() ?? null,
   }));
 
   return (

@@ -8,13 +8,53 @@ export type LaundryDetails = {
   collectionPreference?: "pickup_and_delivery" | "drop_off_at_hub";
 };
 
+export type CleaningPackageKind = "space" | "carpet" | "upholstery" | "event";
+
+export function getCleaningPackageKind(
+  slug?: string,
+  name?: string
+): CleaningPackageKind {
+  const text = `${slug || ""} ${name || ""}`.toLowerCase();
+  if (text.includes("carpet") || text.includes("rug")) return "carpet";
+  if (
+    text.includes("upholstery") ||
+    text.includes("sofa") ||
+    text.includes("couch") ||
+    text.includes("mattress")
+  ) {
+    return "upholstery";
+  }
+  if (text.includes("event")) return "event";
+  return "space";
+}
+
 export type CleaningDetails = {
-  cleaningType?: "standard" | "deep_clean" | "move_in_out" | "post_construction" | "office_commercial";
+  cleaningType?:
+    | "standard"
+    | "deep_clean"
+    | "move_in_out"
+    | "post_construction"
+    | "office_commercial"
+    | "carpet"
+    | "upholstery"
+    | "pre_event"
+    | "post_event"
+    | "disinfection";
   frequency?: "one_time" | "weekly" | "bi_weekly" | "monthly";
   propertyType?: string;
   numberOfRooms?: number;
   estimatedSize?: string;
   focusAreas?: string[];
+  // Carpet-specific
+  carpetScope?: string;
+  // Upholstery-specific
+  upholsteryItems?: string[];
+  upholsteryCount?: string;
+  // Event-specific
+  venueType?: string;
+  guestCapacity?: string;
+  // Shared optional care / prep notes for carpet, upholstery, or events
+  cleaningNotes?: string;
 };
 
 export type DomesticSupportDetails = {
@@ -44,6 +84,7 @@ export type ServiceDetails =
 export type BookingSubmissionPayload = {
   serviceId: string;
   preferredDate: string;
+  preferredEndDate?: string;
   preferredTime: string;
   address: string;
   propertyType?: string;

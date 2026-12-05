@@ -79,7 +79,7 @@ export default function BookingForm({
     cleaningType: "standard",
     frequency: "one_time",
     propertyType: repeatData?.propertyType || "Residential Apartment / Flat",
-    numberOfRooms: repeatData?.numberOfRooms ?? 3,
+    numberOfRooms: repeatData?.numberOfRooms,
     estimatedSize: repeatData?.estimatedSize,
     ...(repeatData?.category === "CLEANING" && repeatData.serviceDetails
       ? (repeatData.serviceDetails as Partial<CleaningDetails>)

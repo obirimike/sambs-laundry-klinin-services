@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 const ADMIN_COLLAPSE_KEY = "samb-admin-sidebar-collapsed";
 const SIDEBAR_EVENT = "samb-sidebar-storage";
@@ -88,6 +89,40 @@ export default function AdminNavigation({
   );
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const mobileOpen = mobileOpenPath === pathname;
+  const [liveUnreadNotifications, setLiveUnreadNotifications] = useState(
+    badges.unreadNotifications
+  );
+
+  useEffect(() => {
+    setLiveUnreadNotifications(badges.unreadNotifications);
+  }, [badges.unreadNotifications]);
+
+  useEffect(() => {
+    let active = true;
+    async function pollUnread() {
+      try {
+        const res = await fetch("/api/notifications?summary=1", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && typeof data.unreadCount === "number") {
+          setLiveUnreadNotifications(data.unreadCount);
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    }
+    const timer = window.setInterval(pollUnread, 20_000);
+    window.addEventListener("samb:notifications-updated", pollUnread);
+    window.addEventListener("focus", pollUnread);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("samb:notifications-updated", pollUnread);
+      window.removeEventListener("focus", pollUnread);
+    };
+  }, []);
 
   const navGroups: NavGroup[] = [
     {
@@ -178,7 +213,7 @@ export default function AdminNavigation({
           href: "/account/notifications",
           label: "Notifications",
           icon: Bell,
-          badge: badges.unreadNotifications,
+          badge: liveUnreadNotifications,
         },
         {
           href: "/account/profile",
@@ -401,6 +436,10 @@ export default function AdminNavigation({
               Approvals ({badges.awaitingFinalApproval})
             </Link>
           )}
+          <NotificationBell
+            initialUnreadCount={liveUnreadNotifications}
+            compact
+          />
           <button
             type="button"
             onClick={() => setMobileOpenPath(pathname)}

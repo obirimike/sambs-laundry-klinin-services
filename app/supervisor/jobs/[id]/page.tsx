@@ -27,5 +27,10 @@ export default async function SupervisorJobDetailPage({
     notFound();
   }
 
-  return <SupervisorJobReviewClient booking={booking} />;
+  return (
+    <SupervisorJobReviewClient
+      booking={booking}
+      currentUserId={session.user.id}
+    />
+  );
 }

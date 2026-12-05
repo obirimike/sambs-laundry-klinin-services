@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  Bell,
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
@@ -25,12 +24,14 @@ import CoworkersBadgeButton, {
 } from "@/components/staff/CoworkersBadgeButton";
 import SignOutButton from "@/components/auth/SignOutButton";
 import FeedbackModal from "@/components/ui/FeedbackModal";
+import NotificationBell from "@/components/notifications/NotificationBell";
 import {
   formatAssignmentStatus,
   formatBookingStatus,
   formatSupervisionStatus,
 } from "@/lib/workflow";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
+import { getLaundryStageMeta } from "@/lib/laundry-logistics";
 
 export type StaffAssignmentItem = {
   id: string;
@@ -48,6 +49,7 @@ export type StaffAssignmentItem = {
     preferredDate: string;
     preferredEndDate?: string | null;
     preferredTime: string;
+    laundryStage?: string | null;
     address: string;
     specialInstructions: string | null;
     customer: {
@@ -363,18 +365,10 @@ export default function StaffWorkspaceClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/account/notifications"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-            >
-              <Bell size={14} />
-              <span className="hidden sm:inline">Notifications</span>
-              {unreadNotifications > 0 && (
-                <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-blue-800 tabular-nums">
-                  {unreadNotifications}
-                </span>
-              )}
-            </Link>
+            <NotificationBell
+              initialUnreadCount={unreadNotifications}
+              compact
+            />
 
             <Link
               href="/account/profile"
@@ -507,6 +501,16 @@ export default function StaffWorkspaceClient({
                           >
                             {aMeta.label}
                           </span>
+                          {booking.service.category === "LAUNDRY" &&
+                            booking.laundryStage && (
+                              <span
+                                className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                                  getLaundryStageMeta(booking.laundryStage).tone
+                                }`}
+                              >
+                                {getLaundryStageMeta(booking.laundryStage).shortLabel}
+                              </span>
+                            )}
                         </div>
                         <p className="mt-1 text-sm font-medium text-slate-700">
                           {booking.service.name}
@@ -654,7 +658,11 @@ export default function StaffWorkspaceClient({
                       href={`/staff/assignments/${assignment.id}`}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
                     >
-                      <span>View details</span>
+                      <span>
+                        {booking.service.category === "LAUNDRY"
+                          ? "Details & Laundry Tags"
+                          : "View details"}
+                      </span>
                       <ExternalLink size={13} />
                     </Link>
 

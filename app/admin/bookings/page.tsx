@@ -7,6 +7,9 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatBookingStatus, formatSupervisionStatus } from "@/lib/workflow";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
+import { getBookingPolicy } from "@/lib/booking-policy";
+import { getLaundryStageMeta } from "@/lib/laundry-logistics";
+import BookingPolicyPanel from "@/components/admin/BookingPolicyPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -66,29 +69,32 @@ export default async function AdminBookingsPage({
     ? (supervision as SupervisionStatus)
     : undefined;
 
-  const bookings = await db.booking.findMany({
-    where: {
-      ...(statusFilter ? { status: statusFilter } : {}),
-      ...(supervisionFilter ? { supervisionStatus: supervisionFilter } : {}),
-    },
-    include: {
-      customer: {
-        select: { name: true, email: true, phone: true },
+  const [bookings, policy] = await Promise.all([
+    db.booking.findMany({
+      where: {
+        ...(statusFilter ? { status: statusFilter } : {}),
+        ...(supervisionFilter ? { supervisionStatus: supervisionFilter } : {}),
       },
-      service: {
-        select: { name: true, category: true },
+      include: {
+        customer: {
+          select: { name: true, email: true, phone: true },
+        },
+        service: {
+          select: { name: true, category: true },
+        },
+        supervisor: {
+          select: { name: true },
+        },
+        assignments: {
+          where: { isActive: true },
+          select: { id: true },
+        },
       },
-      supervisor: {
-        select: { name: true },
-      },
-      assignments: {
-        where: { isActive: true },
-        select: { id: true },
-      },
-    },
-    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-    take: 200,
-  });
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+      take: 200,
+    }),
+    getBookingPolicy(),
+  ]);
 
   const filterChips = [
     { label: "All bookings", href: "/admin/bookings", active: !statusFilter && !supervisionFilter },
@@ -133,6 +139,9 @@ export default async function AdminBookingsPage({
           Final Approval Queue <ArrowRight size={14} />
         </Link>
       </div>
+
+      {/* Reschedule & Cancellation Policy Controls */}
+      <BookingPolicyPanel initialPolicy={policy} />
 
       {/* Filter Bar */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -188,6 +197,7 @@ export default async function AdminBookingsPage({
                 preferredDate: Date;
                 preferredEndDate: Date | null;
                 preferredTime: string;
+                laundryStage: string | null;
                 createdAt: Date;
                 customer: { name: string; email: string };
                 service: { name: string; category: string };
@@ -221,6 +231,16 @@ export default async function AdminBookingsPage({
                           {sMeta.label}
                         </span>
                       )}
+                      {booking.service.category === "LAUNDRY" &&
+                        booking.laundryStage && (
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                              getLaundryStageMeta(booking.laundryStage).tone
+                            }`}
+                          >
+                            {getLaundryStageMeta(booking.laundryStage).shortLabel}
+                          </span>
+                        )}
                     </div>
 
                     <p className="mt-1.5 text-sm font-medium text-slate-800">

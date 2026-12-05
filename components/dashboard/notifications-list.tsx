@@ -96,6 +96,7 @@ export default function NotificationsList({
         )
       );
 
+      window.dispatchEvent(new Event("samb:notifications-updated"));
       setSuccess("Notification marked as read.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -124,6 +125,7 @@ export default function NotificationsList({
         current.filter((notification) => notification.id !== id)
       );
 
+      window.dispatchEvent(new Event("samb:notifications-updated"));
       setSuccess("Notification cleared.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -155,6 +157,7 @@ export default function NotificationsList({
         }))
       );
 
+      window.dispatchEvent(new Event("samb:notifications-updated"));
       setSuccess("All notifications marked as read.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -199,6 +202,7 @@ export default function NotificationsList({
           : []
       );
 
+      window.dispatchEvent(new Event("samb:notifications-updated"));
       setSuccess(
         scope === "read-only"
           ? "Read notifications cleared."

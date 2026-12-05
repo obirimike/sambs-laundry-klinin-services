@@ -22,10 +22,18 @@ import {
   getBookingDurationDays,
   isMultiDayBooking,
 } from "@/lib/booking-schedule";
+import { getBookingPolicy } from "@/lib/booking-policy";
+import {
+  parseLaundryItems,
+  parseLaundryStageHistory,
+  type LaundryStageValue,
+} from "@/lib/laundry-logistics";
 import NavBar from "@/components/layout/NavBar";
 import Footer from "@/components/layout/Footer";
 import ServiceDetailsViewer from "@/components/booking/ServiceDetailsViewer";
 import CustomerBookingActions from "@/components/account/CustomerBookingActions";
+import LaundryTrackingPanel from "@/components/booking/LaundryTrackingPanel";
+import BookingMessageThread from "@/components/booking/BookingMessageThread";
 
 
 
@@ -101,47 +109,59 @@ export default async function BookingDetailsPage({
 
   const { id } = await params;
 
-  const booking = await db.booking.findFirst({
-    where: {
-      id,
-      customerId: session.user.id,
-    },
-    include: {
-      service: {
-        select: {
-          name: true,
-          category: true,
-          description: true,
-        },
+  const [booking, policy] = await Promise.all([
+    db.booking.findFirst({
+      where: {
+        id,
+        customerId: session.user.id,
       },
-      supervisor: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
+      include: {
+        service: {
+          select: {
+            name: true,
+            category: true,
+            description: true,
+          },
         },
-      },
-      assignments: {
-        where: {
-          isActive: true,
+        supervisor: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+          },
         },
-        include: {
-          staff: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              phone: true,
+        assignments: {
+          where: {
+            isActive: true,
+          },
+          include: {
+            staff: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+              },
+            },
+          },
+          orderBy: {
+            assignedAt: "asc",
+          },
+        },
+        messages: {
+          orderBy: { createdAt: "asc" },
+          take: 200,
+          include: {
+            sender: {
+              select: { id: true, name: true },
             },
           },
         },
-        orderBy: {
-          assignedAt: "asc",
-        },
       },
-    },
-  });
+    }),
+    getBookingPolicy(),
+  ]);
 
   if (!booking) {
     notFound();
@@ -219,6 +239,7 @@ export default async function BookingDetailsPage({
                 currentDate={booking.preferredDate.toISOString()}
                 currentEndDate={booking.preferredEndDate?.toISOString() ?? null}
                 currentTime={booking.preferredTime}
+                policy={policy}
               />
             </div>
 
@@ -516,6 +537,48 @@ export default async function BookingDetailsPage({
                 />
               </div>
             </section>
+
+            {/* Laundry Logistics Tracking & Checklist */}
+            {isLaundry && (
+              <div className="mt-8 border-t border-slate-100 pt-7">
+                <LaundryTrackingPanel
+                  bookingId={booking.id}
+                  bookingNumber={booking.bookingNumber}
+                  initialData={{
+                    laundryStage:
+                      (booking.laundryStage as LaundryStageValue | null) ??
+                      "AWAITING_PICKUP",
+                    laundryBagCount: booking.laundryBagCount,
+                    laundryTagCodes: booking.laundryTagCodes,
+                    laundryItems: parseLaundryItems(booking.laundryItems),
+                    laundryStageHistory: parseLaundryStageHistory(
+                      booking.laundryStageHistory
+                    ),
+                  }}
+                  canEdit={false}
+                  isCancelled={booking.status === "CANCELLED"}
+                />
+              </div>
+            )}
+
+            {/* In-App Booking Chat Thread */}
+            <div className="mt-8 border-t border-slate-100 pt-7">
+              <BookingMessageThread
+                bookingId={booking.id}
+                bookingNumber={booking.bookingNumber}
+                currentUserId={session.user.id}
+                currentUserRole={session.user.role}
+                initialMessages={booking.messages.map((m) => ({
+                  id: m.id,
+                  bookingId: m.bookingId,
+                  senderId: m.senderId,
+                  senderRole: m.senderRole,
+                  senderName: m.sender.name,
+                  body: m.body,
+                  createdAt: m.createdAt.toISOString(),
+                }))}
+              />
+            </div>
 
             <section className="mt-8 border-t border-slate-100 pt-7">
               <h2 className="text-lg font-bold text-slate-900">

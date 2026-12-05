@@ -10,6 +10,8 @@ import {
   getBookingDurationDays,
   parseUtcNoonDate,
 } from "@/lib/booking-schedule";
+import { getBookingPolicy } from "@/lib/booking-policy";
+import { evaluateCustomerBookingPolicy } from "@/lib/booking-policy-shared";
 
 const MAX_BOOKING_DURATION_DAYS = 365;
 
@@ -133,6 +135,26 @@ export async function PATCH(request: Request, context: RouteContext) {
         );
       }
 
+      if (session.user.role !== "ADMIN") {
+        const policy = await getBookingPolicy();
+        const evaluation = evaluateCustomerBookingPolicy({
+          status: booking.status,
+          preferredDate: booking.preferredDate,
+          preferredTime: booking.preferredTime,
+          policy,
+        });
+        if (!evaluation.canCancel) {
+          return NextResponse.json(
+            {
+              message:
+                evaluation.cancelBlockedReason ||
+                "Cancellation is outside the allowed policy window.",
+            },
+            { status: 409 }
+          );
+        }
+      }
+
       const now = new Date();
       const reason = parsed.data.reason?.trim();
 
@@ -216,6 +238,26 @@ export async function PATCH(request: Request, context: RouteContext) {
           },
           { status: 400 }
         );
+      }
+
+      if (session.user.role !== "ADMIN") {
+        const policy = await getBookingPolicy();
+        const evaluation = evaluateCustomerBookingPolicy({
+          status: booking.status,
+          preferredDate: booking.preferredDate,
+          preferredTime: booking.preferredTime,
+          policy,
+        });
+        if (!evaluation.canReschedule) {
+          return NextResponse.json(
+            {
+              message:
+                evaluation.rescheduleBlockedReason ||
+                "Rescheduling is outside the allowed policy window.",
+            },
+            { status: 409 }
+          );
+        }
       }
 
       const { preferredDate, preferredEndDate, preferredTime, reason } = parsed.data;

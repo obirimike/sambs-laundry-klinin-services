@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'00ed2a2eb5345c4cb019c0824cac52b116918dbe824fbad4b1cbe0f419297e7e'>;
+  StorageHashBase<'91a1d406657db313d53386a6a78ca72ac85f9ced8cdf935cdc628bb973e92a9f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'65d4074bd5789046f43b2cd7d1fa52743c5d47bf831caea7304a30ce26e4cd95'>;
+  ExecutionHashBase<'921e816cab6d14f1cd6e5e12cc2361f701d7248b8ea8730c1cc25e5d41bcea6f'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -317,9 +317,31 @@ type FieldTypeOverrides = {
         };
       };
       readonly Booking: {
+        readonly laundryStage: {
+          readonly output:
+            | 'AWAITING_PICKUP'
+            | 'PICKED_UP'
+            | 'WASHING_TREATING'
+            | 'IRONING_PACKAGING'
+            | 'OUT_FOR_DELIVERY'
+            | 'DELIVERED';
+          readonly input:
+            | 'AWAITING_PICKUP'
+            | 'PICKED_UP'
+            | 'WASHING_TREATING'
+            | 'IRONING_PACKAGING'
+            | 'OUT_FOR_DELIVERY'
+            | 'DELIVERED';
+        };
         readonly status: {
           readonly output: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
           readonly input: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+        };
+      };
+      readonly BookingMessage: {
+        readonly senderRole: {
+          readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
+          readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
         };
       };
       readonly ContactMessage: {
@@ -376,8 +398,8 @@ type FieldTypeOverrides = {
           readonly input: 'ACTIVE' | 'SUSPENDED';
         };
         readonly role: {
-          readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF';
-          readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF';
+          readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
+          readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
         };
       };
       readonly Vacancy: {
@@ -454,9 +476,31 @@ type ColumnTypeOverrides = {
       };
     };
     readonly Booking: {
+      readonly laundryStage: {
+        readonly output:
+          | 'AWAITING_PICKUP'
+          | 'PICKED_UP'
+          | 'WASHING_TREATING'
+          | 'IRONING_PACKAGING'
+          | 'OUT_FOR_DELIVERY'
+          | 'DELIVERED';
+        readonly input:
+          | 'AWAITING_PICKUP'
+          | 'PICKED_UP'
+          | 'WASHING_TREATING'
+          | 'IRONING_PACKAGING'
+          | 'OUT_FOR_DELIVERY'
+          | 'DELIVERED';
+      };
       readonly status: {
         readonly output: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
         readonly input: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+      };
+    };
+    readonly BookingMessage: {
+      readonly senderRole: {
+        readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
+        readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
       };
     };
     readonly ContactMessage: {
@@ -513,8 +557,8 @@ type ColumnTypeOverrides = {
         readonly input: 'ACTIVE' | 'SUSPENDED';
       };
       readonly role: {
-        readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF';
-        readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF';
+        readonly output: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
+        readonly input: 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'SUPERVISOR';
       };
     };
     readonly Vacancy: {
@@ -595,6 +639,11 @@ export namespace Models {
     customerId: FieldOutputTypes['public']['Booking']['customerId'];
     estimatedSize: FieldOutputTypes['public']['Booking']['estimatedSize'];
     id: FieldOutputTypes['public']['Booking']['id'];
+    laundryBagCount: FieldOutputTypes['public']['Booking']['laundryBagCount'];
+    laundryItems: FieldOutputTypes['public']['Booking']['laundryItems'];
+    laundryStage: FieldOutputTypes['public']['Booking']['laundryStage'];
+    laundryStageHistory: FieldOutputTypes['public']['Booking']['laundryStageHistory'];
+    laundryTagCodes: FieldOutputTypes['public']['Booking']['laundryTagCodes'];
     numberOfRooms: FieldOutputTypes['public']['Booking']['numberOfRooms'];
     preferredDate: FieldOutputTypes['public']['Booking']['preferredDate'];
     preferredEndDate: FieldOutputTypes['public']['Booking']['preferredEndDate'];
@@ -607,10 +656,12 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Booking']['updatedAt'];
     assignments: public_BookingAssignment[];
     customer: public_User;
+    messages: public_BookingMessage[];
     quotes: public_Quote[];
     review: public_Review | null;
     service: public_Service;
-    readonly [RelationKeys]?: 'assignments' | 'customer' | 'quotes' | 'review' | 'service';
+    readonly [RelationKeys]?:
+      'assignments' | 'customer' | 'messages' | 'quotes' | 'review' | 'service';
   };
   export type public_BookingAssignment = {
     assignedAt: FieldOutputTypes['public']['BookingAssignment']['assignedAt'];
@@ -627,6 +678,28 @@ export namespace Models {
     staff: public_User;
     unassignedBy: public_User | null;
     readonly [RelationKeys]?: 'assignedBy' | 'booking' | 'staff' | 'unassignedBy';
+  };
+  export type public_BookingMessage = {
+    body: FieldOutputTypes['public']['BookingMessage']['body'];
+    bookingId: FieldOutputTypes['public']['BookingMessage']['bookingId'];
+    createdAt: FieldOutputTypes['public']['BookingMessage']['createdAt'];
+    id: FieldOutputTypes['public']['BookingMessage']['id'];
+    senderId: FieldOutputTypes['public']['BookingMessage']['senderId'];
+    senderRole: FieldOutputTypes['public']['BookingMessage']['senderRole'];
+    booking: public_Booking;
+    sender: public_User;
+    readonly [RelationKeys]?: 'booking' | 'sender';
+  };
+  export type public_BookingPolicy = {
+    allowCustomerCancel: FieldOutputTypes['public']['BookingPolicy']['allowCustomerCancel'];
+    allowCustomerReschedule: FieldOutputTypes['public']['BookingPolicy']['allowCustomerReschedule'];
+    cancellationCutoffHours: FieldOutputTypes['public']['BookingPolicy']['cancellationCutoffHours'];
+    id: FieldOutputTypes['public']['BookingPolicy']['id'];
+    rescheduleCutoffHours: FieldOutputTypes['public']['BookingPolicy']['rescheduleCutoffHours'];
+    updatedAt: FieldOutputTypes['public']['BookingPolicy']['updatedAt'];
+    updatedById: FieldOutputTypes['public']['BookingPolicy']['updatedById'];
+    updatedBy: public_User | null;
+    readonly [RelationKeys]?: 'updatedBy';
   };
   export type public_ContactMessage = {
     createdAt: FieldOutputTypes['public']['ContactMessage']['createdAt'];
@@ -755,6 +828,8 @@ export namespace Models {
     assignmentsReceived: public_BookingAssignment[];
     assignmentsUnassigned: public_BookingAssignment[];
     auditLogs: public_AuditLog[];
+    bookingMessagesSent: public_BookingMessage[];
+    bookingPolicyUpdates: public_BookingPolicy[];
     bookings: public_Booking[];
     notifications: public_Notification[];
     passwordResetTokens: public_PasswordResetToken[];
@@ -769,6 +844,8 @@ export namespace Models {
       | 'assignmentsReceived'
       | 'assignmentsUnassigned'
       | 'auditLogs'
+      | 'bookingMessagesSent'
+      | 'bookingPolicyUpdates'
       | 'bookings'
       | 'notifications'
       | 'passwordResetTokens'
@@ -811,6 +888,8 @@ export declare const models: {
     AuditRetentionPolicy: Models.public_AuditRetentionPolicy;
     Booking: Models.public_Booking;
     BookingAssignment: Models.public_BookingAssignment;
+    BookingMessage: Models.public_BookingMessage;
+    BookingPolicy: Models.public_BookingPolicy;
     ContactMessage: Models.public_ContactMessage;
     JobApplication: Models.public_JobApplication;
     Notification: Models.public_Notification;
@@ -1196,6 +1275,36 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly laundryBagCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly laundryItems: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly laundryStage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly laundryStageHistory: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly laundryTagCodes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly numberOfRooms: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1271,6 +1380,12 @@ type ContractBase = Omit<
                   readonly name: 'Booking_customerId_idx_b2a8a46c';
                   readonly prefix: 'Booking_customerId_idx';
                   readonly columns: readonly ['customerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_laundryStage_idx_7665b6a8';
+                  readonly prefix: 'Booking_laundryStage_idx';
+                  readonly columns: readonly ['laundryStage'];
                   readonly unique: false;
                 },
                 {
@@ -1471,6 +1586,193 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'BookingAssignment';
                     readonly columns: readonly ['unassignedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BookingMessage: {
+              columns: {
+                readonly body: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly bookingId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly senderId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly senderRole: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BookingMessage_bookingId_createdAt_idx_b0a32e18';
+                  readonly prefix: 'BookingMessage_bookingId_createdAt_idx';
+                  readonly columns: readonly ['bookingId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BookingMessage_bookingId_idx_17848f4a';
+                  readonly prefix: 'BookingMessage_bookingId_idx';
+                  readonly columns: readonly ['bookingId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BookingMessage_senderId_idx_4689c490';
+                  readonly prefix: 'BookingMessage_senderId_idx';
+                  readonly columns: readonly ['senderId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingMessage';
+                    readonly columns: readonly ['bookingId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingMessage';
+                    readonly columns: readonly ['senderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BookingPolicy: {
+              columns: {
+                readonly allowCustomerCancel: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly allowCustomerReschedule: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly cancellationCutoffHours: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 24>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'default'>;
+                  };
+                  readonly many: false;
+                };
+                readonly rescheduleCutoffHours: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 24>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updatedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BookingPolicy_updatedAt_idx_8c508b31';
+                  readonly prefix: 'BookingPolicy_updatedAt_idx';
+                  readonly columns: readonly ['updatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BookingPolicy_updatedById_idx_d0517c24';
+                  readonly prefix: 'BookingPolicy_updatedById_idx';
+                  readonly columns: readonly ['updatedById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookingPolicy';
+                    readonly columns: readonly ['updatedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -2660,6 +2962,17 @@ type ContractBase = Omit<
                 'CASUAL',
               ];
             };
+            readonly LaundryStage: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'AWAITING_PICKUP',
+                'PICKED_UP',
+                'WASHING_TREATING',
+                'IRONING_PACKAGING',
+                'OUT_FOR_DELIVERY',
+                'DELIVERED',
+              ];
+            };
             readonly QuoteStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -2685,7 +2998,7 @@ type ContractBase = Omit<
             };
             readonly UserRole: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['CUSTOMER', 'ADMIN', 'STAFF'];
+              readonly values: readonly ['CUSTOMER', 'ADMIN', 'STAFF', 'SUPERVISOR'];
             };
             readonly VacancyStatus: {
               readonly kind: 'valueSet';
@@ -2719,6 +3032,14 @@ type ContractBase = Omit<
     readonly BookingAssignment: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BookingAssignment';
+    };
+    readonly BookingMessage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BookingMessage';
+    };
+    readonly BookingPolicy: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BookingPolicy';
     };
     readonly ContactMessage: {
       readonly namespace: 'public' & NamespaceId;
@@ -3005,6 +3326,26 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly laundryBagCount: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly laundryItems: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly laundryStage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly laundryStageHistory: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly laundryTagCodes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly numberOfRooms: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3079,6 +3420,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly messages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookingId'];
+                };
+              };
               readonly quotes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3129,6 +3481,11 @@ type ContractBase = Omit<
                 readonly customerId: { readonly column: 'customerId' };
                 readonly estimatedSize: { readonly column: 'estimatedSize' };
                 readonly id: { readonly column: 'id' };
+                readonly laundryBagCount: { readonly column: 'laundryBagCount' };
+                readonly laundryItems: { readonly column: 'laundryItems' };
+                readonly laundryStage: { readonly column: 'laundryStage' };
+                readonly laundryStageHistory: { readonly column: 'laundryStageHistory' };
+                readonly laundryTagCodes: { readonly column: 'laundryTagCodes' };
                 readonly numberOfRooms: { readonly column: 'numberOfRooms' };
                 readonly preferredDate: { readonly column: 'preferredDate' };
                 readonly preferredEndDate: { readonly column: 'preferredEndDate' };
@@ -3243,6 +3600,133 @@ type ContractBase = Omit<
                 readonly staffId: { readonly column: 'staffId' };
                 readonly unassignedAt: { readonly column: 'unassignedAt' };
                 readonly unassignedById: { readonly column: 'unassignedById' };
+              };
+            };
+          };
+          readonly BookingMessage: {
+            readonly fields: {
+              readonly body: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly bookingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly senderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly senderRole: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly booking: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['bookingId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly sender: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['senderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BookingMessage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly body: { readonly column: 'body' };
+                readonly bookingId: { readonly column: 'bookingId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly senderId: { readonly column: 'senderId' };
+                readonly senderRole: { readonly column: 'senderRole' };
+              };
+            };
+          };
+          readonly BookingPolicy: {
+            readonly fields: {
+              readonly allowCustomerCancel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly allowCustomerReschedule: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly cancellationCutoffHours: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rescheduleCutoffHours: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly updatedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['updatedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BookingPolicy';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly allowCustomerCancel: { readonly column: 'allowCustomerCancel' };
+                readonly allowCustomerReschedule: { readonly column: 'allowCustomerReschedule' };
+                readonly cancellationCutoffHours: { readonly column: 'cancellationCutoffHours' };
+                readonly id: { readonly column: 'id' };
+                readonly rescheduleCutoffHours: { readonly column: 'rescheduleCutoffHours' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly updatedById: { readonly column: 'updatedById' };
               };
             };
           };
@@ -4041,6 +4525,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['actorId'];
                 };
               };
+              readonly bookingMessagesSent: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['senderId'];
+                };
+              };
+              readonly bookingPolicyUpdates: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BookingPolicy';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['updatedById'];
+                };
+              };
               readonly bookings: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4344,6 +4850,17 @@ type ContractBase = Omit<
               { readonly name: 'CASUAL'; readonly value: 'CASUAL' },
             ];
           };
+          readonly LaundryStage: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'AWAITING_PICKUP'; readonly value: 'AWAITING_PICKUP' },
+              { readonly name: 'PICKED_UP'; readonly value: 'PICKED_UP' },
+              { readonly name: 'WASHING_TREATING'; readonly value: 'WASHING_TREATING' },
+              { readonly name: 'IRONING_PACKAGING'; readonly value: 'IRONING_PACKAGING' },
+              { readonly name: 'OUT_FOR_DELIVERY'; readonly value: 'OUT_FOR_DELIVERY' },
+              { readonly name: 'DELIVERED'; readonly value: 'DELIVERED' },
+            ];
+          };
           readonly QuoteStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4386,6 +4903,7 @@ type ContractBase = Omit<
               { readonly name: 'CUSTOMER'; readonly value: 'CUSTOMER' },
               { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
               { readonly name: 'STAFF'; readonly value: 'STAFF' },
+              { readonly name: 'SUPERVISOR'; readonly value: 'SUPERVISOR' },
             ];
           };
           readonly VacancyStatus: {
@@ -4440,6 +4958,14 @@ type ContractBase = Omit<
             { readonly name: 'TEMPORARY'; readonly value: 'TEMPORARY' },
             { readonly name: 'CASUAL'; readonly value: 'CASUAL' },
           ];
+          readonly LaundryStage: readonly [
+            { readonly name: 'AWAITING_PICKUP'; readonly value: 'AWAITING_PICKUP' },
+            { readonly name: 'PICKED_UP'; readonly value: 'PICKED_UP' },
+            { readonly name: 'WASHING_TREATING'; readonly value: 'WASHING_TREATING' },
+            { readonly name: 'IRONING_PACKAGING'; readonly value: 'IRONING_PACKAGING' },
+            { readonly name: 'OUT_FOR_DELIVERY'; readonly value: 'OUT_FOR_DELIVERY' },
+            { readonly name: 'DELIVERED'; readonly value: 'DELIVERED' },
+          ];
           readonly QuoteStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
             { readonly name: 'SENT'; readonly value: 'SENT' },
@@ -4468,6 +4994,7 @@ type ContractBase = Omit<
             { readonly name: 'CUSTOMER'; readonly value: 'CUSTOMER' },
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
             { readonly name: 'STAFF'; readonly value: 'STAFF' },
+            { readonly name: 'SUPERVISOR'; readonly value: 'SUPERVISOR' },
           ];
           readonly VacancyStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
@@ -4580,6 +5107,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'BookingAssignment';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'BookingMessage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BookingPolicy';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

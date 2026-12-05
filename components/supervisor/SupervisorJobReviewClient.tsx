@@ -23,15 +23,8 @@ import {
   formatSupervisionStatus,
 } from "@/lib/workflow";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GH", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
+import LaundryTrackingPanel from "@/components/booking/LaundryTrackingPanel";
+import BookingMessageThread from "@/components/booking/BookingMessageThread";
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("en-GH", {
@@ -43,8 +36,10 @@ function formatDateTime(value: string) {
 
 export default function SupervisorJobReviewClient({
   booking,
+  currentUserId,
 }: {
   booking: SupervisedBookingDTO;
+  currentUserId: string;
 }) {
   const router = useRouter();
   const [approvalComment, setApprovalComment] = useState("");
@@ -294,6 +289,22 @@ export default function SupervisorJobReviewClient({
         )}
       </header>
 
+      {booking.service.category === "LAUNDRY" && (
+        <LaundryTrackingPanel
+          bookingId={booking.id}
+          bookingNumber={booking.bookingNumber}
+          initialData={{
+            laundryStage: booking.laundryStage ?? "AWAITING_PICKUP",
+            laundryBagCount: booking.laundryBagCount ?? null,
+            laundryTagCodes: booking.laundryTagCodes ?? null,
+            laundryItems: booking.laundryItems ?? [],
+            laundryStageHistory: booking.laundryStageHistory ?? [],
+          }}
+          canEdit={true}
+          isCancelled={booking.status === "CANCELLED"}
+        />
+      )}
+
       {/* Assigned Staff & Reports */}
       <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -493,6 +504,15 @@ export default function SupervisorJobReviewClient({
           </div>
         </section>
       )}
+
+      {/* In-App Booking Chat Thread */}
+      <BookingMessageThread
+        bookingId={booking.id}
+        bookingNumber={booking.bookingNumber}
+        currentUserId={currentUserId}
+        currentUserRole="SUPERVISOR"
+        initialMessages={booking.messages ?? []}
+      />
 
       {/* Confirm Approve */}
       {showApproveModal && (

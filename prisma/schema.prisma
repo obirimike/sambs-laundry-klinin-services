@@ -8,6 +8,16 @@ enum UserRole {
   CUSTOMER
   ADMIN
   STAFF
+  SUPERVISOR
+}
+
+enum LaundryStage {
+  AWAITING_PICKUP
+  PICKED_UP
+  WASHING_TREATING
+  IRONING_PACKAGING
+  OUT_FOR_DELIVERY
+  DELIVERED
 }
 
 enum AccountStatus {
@@ -112,6 +122,8 @@ model User {
   vacanciesCreated         Vacancy[]                  @relation("VacanciesCreated")
   applicationStatusChanges ApplicationStatusHistory[] @relation("AdminStatusChanges")
   retentionPolicyUpdates   AuditRetentionPolicy[]     @relation("RetentionPolicyUpdates")
+  bookingMessagesSent      BookingMessage[]           @relation("BookingMessagesSent")
+  bookingPolicyUpdates     BookingPolicy[]            @relation("BookingPolicyUpdates")
 
   createdAt                DateTime                   @default(now())
   updatedAt                DateTime                   @onCreate(now()) @onUpdate(now())
@@ -162,10 +174,17 @@ model Booking {
 
   adminNotes          String?
 
+  laundryStage        LaundryStage?
+  laundryBagCount     Int?
+  laundryTagCodes     String?
+  laundryItems        Json?
+  laundryStageHistory Json?
+
   customer            User                @relation(fields: [customerId], references: [id], onDelete: Restrict)
   service             Service             @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   quotes              Quote[]
   assignments         BookingAssignment[]
+  messages            BookingMessage[]
   review              Review?
 
   createdAt           DateTime            @default(now())
@@ -179,6 +198,7 @@ model Booking {
   @@index([status])
   @@index([preferredDate])
   @@index([preferredEndDate])
+  @@index([laundryStage])
 }
 
 model Notification {
@@ -430,4 +450,33 @@ model ApplicationStatusHistory {
 
   @@index([applicationId, createdAt])
   @@index([actorId])
+}
+
+model BookingMessage {
+  id         String   @id @onCreate(uuid())
+  bookingId  String
+  senderId   String
+  senderRole UserRole
+  body       Text
+
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender     User     @relation("BookingMessagesSent", fields: [senderId], references: [id], onDelete: Restrict)
+
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId, createdAt])
+  @@index([senderId])
+}
+
+model BookingPolicy {
+  id                      String   @id @default("default")
+  allowCustomerReschedule Boolean  @default(true)
+  rescheduleCutoffHours   Int      @default(24)
+  allowCustomerCancel     Boolean  @default(true)
+  cancellationCutoffHours Int      @default(24)
+  updatedById             String?
+  updatedBy               User?    @relation("BookingPolicyUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt               DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([updatedAt])
 }

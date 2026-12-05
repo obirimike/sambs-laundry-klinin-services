@@ -39,6 +39,7 @@ export default async function StaffDashboardPage() {
             preferredDate: true,
             preferredEndDate: true,
             preferredTime: true,
+            laundryStage: true,
             address: true,
             specialInstructions: true,
             customer: {
@@ -114,6 +115,7 @@ export default async function StaffDashboardPage() {
       preferredDate: Date;
       preferredEndDate: Date | null;
       preferredTime: string;
+      laundryStage: string | null;
       address: string;
       specialInstructions: string | null;
       customer: { name: string; phone: string | null };
@@ -171,6 +173,7 @@ export default async function StaffDashboardPage() {
         preferredDate: a.booking.preferredDate.toISOString(),
         preferredEndDate: a.booking.preferredEndDate?.toISOString() ?? null,
         preferredTime: a.booking.preferredTime,
+        laundryStage: a.booking.laundryStage ?? null,
         address: a.booking.address,
         specialInstructions: a.booking.specialInstructions,
         customer: a.booking.customer,

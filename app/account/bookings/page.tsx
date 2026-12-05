@@ -14,6 +14,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
+import { getBookingPolicy } from "@/lib/booking-policy";
+import { getLaundryStageMeta } from "@/lib/laundry-logistics";
 import NavBar from "@/components/layout/NavBar";
 import Footer from "@/components/layout/Footer";
 import ReviewForm from "@/components/account/ReviewForm";
@@ -58,46 +60,49 @@ export default async function BookingHistoryPage() {
     redirect("/account");
   }
 
-  const bookings = await db.booking.findMany({
-    where: {
-      customerId: session.user.id,
-    },
-    include: {
-      service: {
-        select: {
-          name: true,
-          category: true,
-        },
+  const [bookings, policy] = await Promise.all([
+    db.booking.findMany({
+      where: {
+        customerId: session.user.id,
       },
-      supervisor: {
-        select: {
-          id: true,
-          name: true,
+      include: {
+        service: {
+          select: {
+            name: true,
+            category: true,
+          },
         },
-      },
-      assignments: {
-        where: { isActive: true },
-        include: {
-          staff: {
-            select: {
-              id: true,
-              name: true,
+        supervisor: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        assignments: {
+          where: { isActive: true },
+          include: {
+            staff: {
+              select: {
+                id: true,
+                name: true,
+              },
             },
           },
         },
-      },
-      review: {
-        select: {
-          id: true,
-          status: true,
-          rating: true,
+        review: {
+          select: {
+            id: true,
+            status: true,
+            rating: true,
+          },
         },
       },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+    getBookingPolicy(),
+  ]);
 
   return (
     <>
@@ -203,6 +208,16 @@ export default async function BookingHistoryPage() {
                           >
                             {formatStatus(booking.status)}
                           </span>
+                          {booking.service.category === "LAUNDRY" &&
+                            booking.laundryStage && (
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                                  getLaundryStageMeta(booking.laundryStage).tone
+                                }`}
+                              >
+                                {getLaundryStageMeta(booking.laundryStage).label}
+                              </span>
+                            )}
                         </div>
 
                         <p className="mt-2 text-sm text-slate-500">
@@ -249,6 +264,7 @@ export default async function BookingHistoryPage() {
                           currentDate={booking.preferredDate.toISOString()}
                           currentEndDate={booking.preferredEndDate?.toISOString() ?? null}
                           currentTime={booking.preferredTime}
+                          policy={policy}
                           compact={true}
                         />
                         <Link

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import SignOutButton from "@/components/auth/SignOutButton";
 import MobileNavigationMenu from "@/components/layout/MobileNavigationMenu";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 const links = [
   { href: "/", label: "Home" },
@@ -19,6 +21,12 @@ export default async function NavBar() {
   const isAdmin = user?.role === "ADMIN";
   const isStaff = user?.role === "STAFF";
   const isSupervisor = user?.role === "SUPERVISOR";
+
+  const unreadNotificationCount = user?.id
+    ? await db.notification
+        .count({ where: { userId: user.id, isRead: false } })
+        .catch(() => 0)
+    : 0;
 
   const dashboardHref = isAdmin
     ? "/admin"
@@ -82,6 +90,9 @@ export default async function NavBar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          {isSignedIn && (
+            <NotificationBell initialUnreadCount={unreadNotificationCount} />
+          )}
           {isStaff || isSupervisor ? (
             <>
               <Link
@@ -135,6 +146,7 @@ export default async function NavBar() {
           dashboardLabel={dashboardLabel}
           bookingHref={bookingHref}
           bookingLabel={bookingLabel}
+          unreadNotificationCount={unreadNotificationCount}
         />
       </div>
     </header>

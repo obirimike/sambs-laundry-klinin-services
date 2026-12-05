@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 type MobileNavigationMenuProps = {
   links: Array<{ href: string; label: string }>;
@@ -14,6 +15,7 @@ type MobileNavigationMenuProps = {
   dashboardLabel: string;
   bookingHref: string;
   bookingLabel: string;
+  unreadNotificationCount?: number;
 };
 
 export default function MobileNavigationMenu({
@@ -25,13 +27,20 @@ export default function MobileNavigationMenu({
   dashboardLabel,
   bookingHref,
   bookingLabel,
+  unreadNotificationCount = 0,
 }: MobileNavigationMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative flex items-center gap-2 md:hidden">
+      {isSignedIn && (
+        <NotificationBell
+          initialUnreadCount={unreadNotificationCount}
+          compact
+        />
+      )}
       <button
         type="button"
         aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}

@@ -20,6 +20,11 @@ import {
   formatBookingDateRange,
   toDateInputValue,
 } from "@/lib/booking-schedule";
+import {
+  DEFAULT_BOOKING_POLICY,
+  evaluateCustomerBookingPolicy,
+  type BookingPolicyDTO,
+} from "@/lib/booking-policy-shared";
 
 interface CustomerBookingActionsProps {
   bookingId: string;
@@ -29,6 +34,7 @@ interface CustomerBookingActionsProps {
   currentDate?: string;
   currentEndDate?: string | null;
   currentTime?: string;
+  policy?: BookingPolicyDTO;
   compact?: boolean;
   onDeleted?: () => void;
 }
@@ -41,6 +47,7 @@ export default function CustomerBookingActions({
   currentDate,
   currentEndDate,
   currentTime,
+  policy,
   compact = false,
   onDeleted,
 }: CustomerBookingActionsProps) {
@@ -81,6 +88,14 @@ export default function CustomerBookingActions({
   const isInProgress = status === "IN_PROGRESS";
   const isCompleted = status === "COMPLETED";
   const isCancelled = status === "CANCELLED";
+
+  const activePolicy = policy ?? DEFAULT_BOOKING_POLICY;
+  const policyEvaluation = evaluateCustomerBookingPolicy({
+    status,
+    preferredDate: currentDate || "",
+    preferredTime: currentTime || "09:00",
+    policy: activePolicy,
+  });
 
   // Compute minimum selectable date (today in YYYY-MM-DD)
   const today = new Date();
@@ -320,7 +335,7 @@ export default function CustomerBookingActions({
         )}
 
         {/* Reschedule button before work starts */}
-        {isBeforeWorkStarts && (
+        {isBeforeWorkStarts && policyEvaluation.canReschedule && (
           <button
             type="button"
             onClick={() => {
@@ -336,7 +351,7 @@ export default function CustomerBookingActions({
         )}
 
         {/* Cancel button before work starts */}
-        {isBeforeWorkStarts && (
+        {isBeforeWorkStarts && policyEvaluation.canCancel && (
           <button
             type="button"
             onClick={() => setShowCancelModal(true)}
@@ -401,11 +416,13 @@ export default function CustomerBookingActions({
           {isBeforeWorkStarts && (
             <button
               type="button"
+              disabled={!policyEvaluation.canReschedule}
+              title={policyEvaluation.rescheduleBlockedReason || undefined}
               onClick={() => {
                 setFormError("");
                 setShowRescheduleModal(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-blue-900 bg-blue-50/70 px-4 py-2.5 text-xs font-black text-blue-950 hover:bg-blue-100 transition shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-blue-900 bg-blue-50/70 px-4 py-2.5 text-xs font-black text-blue-950 hover:bg-blue-100 transition shadow-2xs disabled:cursor-not-allowed disabled:opacity-45"
             >
               <CalendarClock size={15} className="text-blue-900" />
               <span>Reschedule Date &amp; Time</span>
@@ -416,8 +433,10 @@ export default function CustomerBookingActions({
           {isBeforeWorkStarts && (
             <button
               type="button"
+              disabled={!policyEvaluation.canCancel}
+              title={policyEvaluation.cancelBlockedReason || undefined}
               onClick={() => setShowCancelModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-black text-rose-900 hover:bg-rose-100 hover:border-rose-400 transition shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-black text-rose-900 hover:bg-rose-100 hover:border-rose-400 transition shadow-2xs disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Ban size={15} />
               <span>Cancel Booking</span>
@@ -439,6 +458,26 @@ export default function CustomerBookingActions({
           )}
         </div>
       </div>
+
+      {isBeforeWorkStarts &&
+        (!policyEvaluation.canReschedule || !policyEvaluation.canCancel) && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+            {policyEvaluation.rescheduleBlockedReason ||
+              policyEvaluation.cancelBlockedReason}
+          </div>
+        )}
+
+      {isBeforeWorkStarts &&
+        policyEvaluation.canReschedule &&
+        activePolicy.rescheduleCutoffHours > 0 && (
+          <p className="mt-3 text-[11px] font-medium text-slate-500">
+            Policy: Self-service rescheduling is permitted up to{" "}
+            {activePolicy.rescheduleCutoffHours} hour
+            {activePolicy.rescheduleCutoffHours === 1 ? "" : "s"} before start time;
+            cancellations up to {activePolicy.cancellationCutoffHours} hour
+            {activePolicy.cancellationCutoffHours === 1 ? "" : "s"} before start.
+          </p>
+        )}
 
       {renderModals()}
     </div>

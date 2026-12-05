@@ -1,4 +1,12 @@
 import { db } from "@/lib/db";
+import {
+  parseLaundryItems,
+  parseLaundryStageHistory,
+  type LaundryChecklistItem,
+  type LaundryStageHistoryEntry,
+  type LaundryStageValue,
+} from "@/lib/laundry-logistics";
+import type { BookingMessageDTO } from "@/components/booking/BookingMessageThread";
 
 export type SupervisedBookingDTO = {
   id: string;
@@ -12,6 +20,12 @@ export type SupervisedBookingDTO = {
   specialInstructions: string | null;
   finalApprovalNote: string | null;
   supervisorAssignedAt: string | null;
+  laundryStage?: LaundryStageValue | null;
+  laundryBagCount?: number | null;
+  laundryTagCodes?: string | null;
+  laundryItems?: LaundryChecklistItem[];
+  laundryStageHistory?: LaundryStageHistoryEntry[];
+  messages?: BookingMessageDTO[];
   createdAt: string;
   updatedAt: string;
   customer: {
@@ -71,6 +85,20 @@ interface RawSupervisedBooking {
   specialInstructions: string | null;
   finalApprovalNote: string | null;
   supervisorAssignedAt: Date | null;
+  laundryStage?: string | null;
+  laundryBagCount?: number | null;
+  laundryTagCodes?: string | null;
+  laundryItems?: unknown;
+  laundryStageHistory?: unknown;
+  messages?: Array<{
+    id: string;
+    bookingId: string;
+    senderId: string;
+    senderRole: string;
+    body: string;
+    createdAt: Date;
+    sender: { name: string };
+  }>;
   createdAt: Date;
   updatedAt: Date;
   customer: { name: string; email: string; phone: string | null };
@@ -118,6 +146,20 @@ function serializeBooking(b: RawSupervisedBooking): SupervisedBookingDTO {
     specialInstructions: b.specialInstructions ?? null,
     finalApprovalNote: b.finalApprovalNote ?? null,
     supervisorAssignedAt: b.supervisorAssignedAt?.toISOString() ?? null,
+    laundryStage: (b.laundryStage as LaundryStageValue | null) ?? null,
+    laundryBagCount: b.laundryBagCount ?? null,
+    laundryTagCodes: b.laundryTagCodes ?? null,
+    laundryItems: parseLaundryItems(b.laundryItems),
+    laundryStageHistory: parseLaundryStageHistory(b.laundryStageHistory),
+    messages: (b.messages ?? []).map((m) => ({
+      id: m.id,
+      bookingId: m.bookingId,
+      senderId: m.senderId,
+      senderRole: m.senderRole,
+      senderName: m.sender.name,
+      body: m.body,
+      createdAt: m.createdAt.toISOString(),
+    })),
     createdAt: b.createdAt.toISOString(),
     updatedAt: b.updatedAt.toISOString(),
     customer: b.customer,
@@ -221,6 +263,13 @@ export async function getSupervisedBookingById(
         orderBy: { createdAt: "desc" },
         include: {
           reviewer: { select: { name: true } },
+        },
+      },
+      messages: {
+        orderBy: { createdAt: "asc" },
+        take: 200,
+        include: {
+          sender: { select: { name: true } },
         },
       },
     },

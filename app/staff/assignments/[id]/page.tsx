@@ -10,6 +10,12 @@ import {
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import CoworkersBadgeButton from "@/components/staff/CoworkersBadgeButton";
+import LaundryTrackingPanel from "@/components/booking/LaundryTrackingPanel";
+import {
+  parseLaundryItems,
+  parseLaundryStageHistory,
+  type LaundryStageValue,
+} from "@/lib/laundry-logistics";
 import {
   formatAssignmentStatus,
   formatBookingStatus,
@@ -232,6 +238,26 @@ export default async function StaffAssignmentDetailPage({ params }: Props) {
             </div>
           )}
         </section>
+
+        {booking.service.category === "LAUNDRY" && (
+          <LaundryTrackingPanel
+            bookingId={booking.id}
+            bookingNumber={booking.bookingNumber}
+            initialData={{
+              laundryStage:
+                (booking.laundryStage as LaundryStageValue | null) ??
+                "AWAITING_PICKUP",
+              laundryBagCount: booking.laundryBagCount,
+              laundryTagCodes: booking.laundryTagCodes,
+              laundryItems: parseLaundryItems(booking.laundryItems),
+              laundryStageHistory: parseLaundryStageHistory(
+                booking.laundryStageHistory
+              ),
+            }}
+            canEdit={true}
+            isCancelled={booking.status === "CANCELLED"}
+          />
+        )}
 
         {/* Submission History */}
         <section className="rounded-xl border border-slate-200 bg-white p-6">

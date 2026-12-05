@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -12,25 +12,39 @@ export async function GET() {
     );
   }
 
-  const notifications = await db.notification.findMany({
-    where: {
-      userId: session.user.id,
-    },
-    select: {
-      id: true,
-      title: true,
-      message: true,
-      type: true,
-      isRead: true,
-      createdAt: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-    take: 100,
-  });
+  const { searchParams } = new URL(request.url);
+  const summaryOnly = searchParams.get("summary") === "1";
 
-  return NextResponse.json({ notifications });
+  const [unreadCount, notifications] = await Promise.all([
+    db.notification.count({
+      where: {
+        userId: session.user.id,
+        isRead: false,
+      },
+    }),
+    db.notification.findMany({
+      where: {
+        userId: session.user.id,
+      },
+      select: {
+        id: true,
+        title: true,
+        message: true,
+        type: true,
+        isRead: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      take: summaryOnly ? 6 : 100,
+    }),
+  ]);
+
+  return NextResponse.json({
+    unreadCount,
+    notifications,
+  });
 }
 
 export async function DELETE(request: Request) {

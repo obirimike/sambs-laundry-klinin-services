@@ -24,6 +24,14 @@
       "model": "BookingAssignment",
       "namespace": "public"
     },
+    "BookingMessage": {
+      "model": "BookingMessage",
+      "namespace": "public"
+    },
+    "BookingPolicy": {
+      "model": "BookingPolicy",
+      "namespace": "public"
+    },
     "ContactMessage": {
       "model": "ContactMessage",
       "namespace": "public"
@@ -182,6 +190,35 @@
               }
             ]
           },
+          "LaundryStage": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AWAITING_PICKUP",
+                "value": "AWAITING_PICKUP"
+              },
+              {
+                "name": "PICKED_UP",
+                "value": "PICKED_UP"
+              },
+              {
+                "name": "WASHING_TREATING",
+                "value": "WASHING_TREATING"
+              },
+              {
+                "name": "IRONING_PACKAGING",
+                "value": "IRONING_PACKAGING"
+              },
+              {
+                "name": "OUT_FOR_DELIVERY",
+                "value": "OUT_FOR_DELIVERY"
+              },
+              {
+                "name": "DELIVERED",
+                "value": "DELIVERED"
+              }
+            ]
+          },
           "QuoteStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -280,6 +317,10 @@
               {
                 "name": "STAFF",
                 "value": "STAFF"
+              },
+              {
+                "name": "SUPERVISOR",
+                "value": "SUPERVISOR"
               }
             ]
           },
@@ -751,6 +792,47 @@
                   "kind": "scalar"
                 }
               },
+              "laundryBagCount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "laundryItems": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "laundryStage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LaundryStage",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "laundryStageHistory": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "laundryTagCodes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "numberOfRooms": {
                 "nullable": true,
                 "type": {
@@ -869,6 +951,21 @@
                   "namespace": "public"
                 }
               },
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookingId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingMessage",
+                  "namespace": "public"
+                }
+              },
               "quotes": {
                 "cardinality": "1:N",
                 "on": {
@@ -948,6 +1045,21 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "laundryBagCount": {
+                  "column": "laundryBagCount"
+                },
+                "laundryItems": {
+                  "column": "laundryItems"
+                },
+                "laundryStage": {
+                  "column": "laundryStage"
+                },
+                "laundryStageHistory": {
+                  "column": "laundryStageHistory"
+                },
+                "laundryTagCodes": {
+                  "column": "laundryTagCodes"
                 },
                 "numberOfRooms": {
                   "column": "numberOfRooms"
@@ -1154,6 +1266,220 @@
               },
               "namespaceId": "public",
               "table": "BookingAssignment"
+            }
+          },
+          "BookingMessage": {
+            "fields": {
+              "body": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "senderId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "senderRole": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "UserRole",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "booking": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "sender": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "senderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "body": {
+                  "column": "body"
+                },
+                "bookingId": {
+                  "column": "bookingId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "senderId": {
+                  "column": "senderId"
+                },
+                "senderRole": {
+                  "column": "senderRole"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingMessage"
+            }
+          },
+          "BookingPolicy": {
+            "fields": {
+              "allowCustomerCancel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "allowCustomerReschedule": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationCutoffHours": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rescheduleCutoffHours": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "updatedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "updatedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "allowCustomerCancel": {
+                  "column": "allowCustomerCancel"
+                },
+                "allowCustomerReschedule": {
+                  "column": "allowCustomerReschedule"
+                },
+                "cancellationCutoffHours": {
+                  "column": "cancellationCutoffHours"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "rescheduleCutoffHours": {
+                  "column": "rescheduleCutoffHours"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "updatedById": {
+                  "column": "updatedById"
+                }
+              },
+              "namespaceId": "public",
+              "table": "BookingPolicy"
             }
           },
           "ContactMessage": {
@@ -2480,6 +2806,36 @@
                   "namespace": "public"
                 }
               },
+              "bookingMessagesSent": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "senderId"
+                  ]
+                },
+                "to": {
+                  "model": "BookingMessage",
+                  "namespace": "public"
+                }
+              },
+              "bookingPolicyUpdates": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "updatedById"
+                  ]
+                },
+                "to": {
+                  "model": "BookingPolicy",
+                  "namespace": "public"
+                }
+              },
               "bookings": {
                 "cardinality": "1:N",
                 "on": {
@@ -3288,6 +3644,11 @@
             "Booking": {
               "checks": [
                 {
+                  "expression": "\"laundryStage\" IN ('AWAITING_PICKUP', 'PICKED_UP', 'WASHING_TREATING', 'IRONING_PACKAGING', 'OUT_FOR_DELIVERY', 'DELIVERED')",
+                  "name": "Booking_laundryStage_check_ce1ba285",
+                  "prefix": "Booking_laundryStage_check"
+                },
+                {
                   "expression": "\"status\" IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')",
                   "name": "Booking_status_check_c650b39e",
                   "prefix": "Booking_status_check"
@@ -3359,6 +3720,37 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "laundryBagCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "laundryItems": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "laundryStage": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LaundryStage",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "laundryStageHistory": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "laundryTagCodes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "numberOfRooms": {
                   "codecId": "pg/int4@1",
@@ -3479,6 +3871,14 @@
                   ],
                   "name": "Booking_customerId_idx_b2a8a46c",
                   "prefix": "Booking_customerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "laundryStage"
+                  ],
+                  "name": "Booking_laundryStage_idx_7665b6a8",
+                  "prefix": "Booking_laundryStage_idx",
                   "unique": false
                 },
                 {
@@ -3720,6 +4120,243 @@
                   ],
                   "name": "BookingAssignment_unassignedById_idx_e876ae8c",
                   "prefix": "BookingAssignment_unassignedById_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "BookingMessage": {
+              "checks": [
+                {
+                  "expression": "\"senderRole\" IN ('CUSTOMER', 'ADMIN', 'STAFF', 'SUPERVISOR')",
+                  "name": "BookingMessage_senderRole_check_854d8b78",
+                  "prefix": "BookingMessage_senderRole_check"
+                }
+              ],
+              "columns": {
+                "body": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "bookingId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "senderId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "senderRole": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "UserRole",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "BookingMessage_bookingId_idx_17848f4a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookingId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingMessage"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "BookingMessage_senderId_idx_4689c490"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "senderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingMessage"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bookingId",
+                    "createdAt"
+                  ],
+                  "name": "BookingMessage_bookingId_createdAt_idx_b0a32e18",
+                  "prefix": "BookingMessage_bookingId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "bookingId"
+                  ],
+                  "name": "BookingMessage_bookingId_idx_17848f4a",
+                  "prefix": "BookingMessage_bookingId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "senderId"
+                  ],
+                  "name": "BookingMessage_senderId_idx_4689c490",
+                  "prefix": "BookingMessage_senderId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "BookingPolicy": {
+              "columns": {
+                "allowCustomerCancel": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "allowCustomerReschedule": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "cancellationCutoffHours": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 24
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "default"
+                  },
+                  "nullable": false
+                },
+                "rescheduleCutoffHours": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 24
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "BookingPolicy_updatedById_idx_d0517c24"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "updatedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BookingPolicy"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "updatedAt"
+                  ],
+                  "name": "BookingPolicy_updatedAt_idx_8c508b31",
+                  "prefix": "BookingPolicy_updatedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "updatedById"
+                  ],
+                  "name": "BookingPolicy_updatedById_idx_d0517c24",
+                  "prefix": "BookingPolicy_updatedById_idx",
                   "unique": false
                 }
               ],
@@ -4850,8 +5487,8 @@
                   "prefix": "User_accountStatus_check"
                 },
                 {
-                  "expression": "\"role\" IN ('CUSTOMER', 'ADMIN', 'STAFF')",
-                  "name": "User_role_check_71d6d40d",
+                  "expression": "\"role\" IN ('CUSTOMER', 'ADMIN', 'STAFF', 'SUPERVISOR')",
+                  "name": "User_role_check_651a0a65",
                   "prefix": "User_role_check"
                 }
               ],
@@ -5272,6 +5909,17 @@
                 "CASUAL"
               ]
             },
+            "LaundryStage": {
+              "kind": "valueSet",
+              "values": [
+                "AWAITING_PICKUP",
+                "PICKED_UP",
+                "WASHING_TREATING",
+                "IRONING_PACKAGING",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED"
+              ]
+            },
             "QuoteStatus": {
               "kind": "valueSet",
               "values": [
@@ -5313,7 +5961,8 @@
               "values": [
                 "CUSTOMER",
                 "ADMIN",
-                "STAFF"
+                "STAFF",
+                "SUPERVISOR"
               ]
             },
             "VacancyStatus": {
@@ -5339,10 +5988,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "00ed2a2eb5345c4cb019c0824cac52b116918dbe824fbad4b1cbe0f419297e7e"
+    "storageHash": "91a1d406657db313d53386a6a78ca72ac85f9ced8cdf935cdc628bb973e92a9f"
   },
   "execution": {
-    "executionHash": "65d4074bd5789046f43b2cd7d1fa52743c5d47bf831caea7304a30ce26e4cd95",
+    "executionHash": "921e816cab6d14f1cd6e5e12cc2361f701d7248b8ea8730c1cc25e5d41bcea6f",
     "mutations": {
       "defaults": [
         {
@@ -5428,6 +6077,38 @@
           "ref": {
             "entry": "BookingAssignment",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BookingMessage",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "BookingPolicy",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

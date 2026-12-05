@@ -170,6 +170,7 @@ export async function POST(request: Request) {
       },
       select: {
         id: true,
+        category: true,
       },
     });
 
@@ -201,6 +202,8 @@ export async function POST(request: Request) {
         specialInstructions: input.specialInstructions || null,
         serviceDetails: (input.serviceDetails as Prisma.JsonObject) ?? undefined,
         status: "PENDING",
+        laundryStage:
+          service.category === "LAUNDRY" ? "AWAITING_PICKUP" : null,
       },
       select: {
         id: true,

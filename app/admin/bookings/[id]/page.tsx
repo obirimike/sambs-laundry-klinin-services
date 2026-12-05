@@ -16,6 +16,13 @@ import BookingManager from "@/components/admin/booking-manager";
 import WhatsAppButton from "@/components/admin/WhatsAppButton";
 import { buildBookingWhatsAppMessage } from "@/lib/whatsapp";
 import ServiceDetailsViewer from "@/components/booking/ServiceDetailsViewer";
+import LaundryTrackingPanel from "@/components/booking/LaundryTrackingPanel";
+import BookingMessageThread from "@/components/booking/BookingMessageThread";
+import {
+  parseLaundryItems,
+  parseLaundryStageHistory,
+  type LaundryStageValue,
+} from "@/lib/laundry-logistics";
 import {
   formatAssignmentStatus,
   formatBookingStatus,
@@ -137,6 +144,15 @@ export default async function AdminBookingDetailPage({
         include: {
           reviewer: {
             select: { name: true },
+          },
+        },
+      },
+      messages: {
+        orderBy: { createdAt: "asc" },
+        take: 200,
+        include: {
+          sender: {
+            select: { id: true, name: true },
           },
         },
       },
@@ -466,6 +482,42 @@ export default async function AdminBookingDetailPage({
               </div>
             )}
           </section>
+
+          {booking.service.category === "LAUNDRY" && (
+            <LaundryTrackingPanel
+              bookingId={booking.id}
+              bookingNumber={booking.bookingNumber}
+              initialData={{
+                laundryStage:
+                  (booking.laundryStage as LaundryStageValue | null) ??
+                  "AWAITING_PICKUP",
+                laundryBagCount: booking.laundryBagCount,
+                laundryTagCodes: booking.laundryTagCodes,
+                laundryItems: parseLaundryItems(booking.laundryItems),
+                laundryStageHistory: parseLaundryStageHistory(
+                  booking.laundryStageHistory
+                ),
+              }}
+              canEdit={true}
+              isCancelled={booking.status === "CANCELLED"}
+            />
+          )}
+
+          <BookingMessageThread
+            bookingId={booking.id}
+            bookingNumber={booking.bookingNumber}
+            currentUserId={session.user.id}
+            currentUserRole={session.user.role}
+            initialMessages={booking.messages.map((m) => ({
+              id: m.id,
+              bookingId: m.bookingId,
+              senderId: m.senderId,
+              senderRole: m.senderRole,
+              senderName: m.sender.name,
+              body: m.body,
+              createdAt: m.createdAt.toISOString(),
+            }))}
+          />
         </div>
 
         <div className="space-y-6">

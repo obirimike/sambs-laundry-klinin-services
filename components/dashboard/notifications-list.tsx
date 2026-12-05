@@ -12,8 +12,14 @@ import {
   Inbox,
   Clock,
   ArrowRight,
+  MessageSquare,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  formatNotificationTimeAgo,
+  getNotificationCategoryMeta,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from "@/lib/notification-ui";
 
 type NotificationItem = {
   id: string;
@@ -44,32 +50,28 @@ export default function NotificationsList({
     return true;
   });
 
-  const getNotificationIcon = (type: string) => {
-    switch (type.toLowerCase()) {
-      case "booking":
-      case "booking_update":
-      case "booking_confirmed":
-        return <Calendar className="h-5 w-5 text-blue-600" />;
-      case "quote":
-      case "quote_received":
-      case "quote_sent":
-      case "quote_revised":
-      case "quote_withdrawn":
-      case "quote_expired":
-      case "quote_response":
-        return <FileText className="h-5 w-5 text-indigo-600" />;
-      case "completed":
-      case "service_completed":
-        return <CheckCircle2 className="h-5 w-5 text-emerald-600" />;
-      case "alert":
-      case "warning":
-        return <AlertCircle className="h-5 w-5 text-amber-600" />;
-      case "cancelled":
-      case "booking_cancelled":
-        return <AlertCircle className="h-5 w-5 text-rose-600" />;
-      default:
-        return <Bell className="h-5 w-5 text-blue-600" />;
-    }
+  const renderNotificationBadge = (type: string) => {
+    const meta = getNotificationCategoryMeta(type);
+    const Icon =
+      meta.kind === "message"
+        ? MessageSquare
+        : meta.kind === "quote"
+          ? FileText
+          : meta.kind === "completed"
+            ? CheckCircle2
+            : meta.kind === "alert"
+              ? AlertCircle
+              : meta.kind === "booking"
+                ? Calendar
+                : Bell;
+
+    return (
+      <div
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${meta.iconBg} ${meta.iconColor}`}
+      >
+        <Icon className="h-5 w-5" />
+      </div>
+    );
   };
 
   async function markAsRead(id: string) {
@@ -96,6 +98,7 @@ export default function NotificationsList({
         )
       );
 
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
       setSuccess("Notification marked as read.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -124,6 +127,7 @@ export default function NotificationsList({
         current.filter((notification) => notification.id !== id)
       );
 
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
       setSuccess("Notification cleared.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -155,6 +159,7 @@ export default function NotificationsList({
         }))
       );
 
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
       setSuccess("All notifications marked as read.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -199,6 +204,7 @@ export default function NotificationsList({
           : []
       );
 
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
       setSuccess(
         scope === "read-only"
           ? "Read notifications cleared."
@@ -361,13 +367,7 @@ export default function NotificationsList({
         <div className="space-y-3">
           {filteredNotifications.map((notification) => {
             const isBusy = busyId === notification.id || busyId === `del-${notification.id}`;
-            const timeAgo = new Date(notification.createdAt).toLocaleDateString("en-GH", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            });
+            const timeAgo = formatNotificationTimeAgo(notification.createdAt);
 
             const isQuoteNotification =
               notification.type.toLowerCase().includes("quote") ||
@@ -380,22 +380,21 @@ export default function NotificationsList({
             return (
               <article
                 key={notification.id}
-                className={`group relative flex flex-col sm:flex-row items-start justify-between gap-4 rounded-2xl border p-5 transition-all duration-150 ${
+                className={`group relative flex flex-col sm:flex-row items-start justify-between gap-4 rounded-2xl border p-4 sm:p-5 transition-all duration-150 ${
                   notification.isRead
-                    ? "border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-xs"
-                    : "border-blue-200 bg-blue-50/50 shadow-xs ring-1 ring-blue-500/10"
+                    ? "border-slate-200/90 bg-white hover:border-slate-300"
+                    : "border-blue-200 bg-blue-50/40 shadow-2xs"
                 }`}
               >
-                <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-inner ${
-                      notification.isRead
-                        ? "bg-slate-100 text-slate-500"
-                        : "bg-blue-100 text-blue-700"
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <span
+                    className={`mt-4 h-2 w-2 shrink-0 rounded-full ${
+                      notification.isRead ? "bg-transparent" : "bg-blue-600"
                     }`}
-                  >
-                    {getNotificationIcon(notification.type)}
-                  </div>
+                    aria-hidden="true"
+                  />
+
+                  {renderNotificationBadge(notification.type)}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

@@ -2,7 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, CheckCheck, ChevronRight } from "lucide-react";
+import {
+  AlertCircle,
+  Bell,
+  Calendar,
+  CheckCheck,
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  MessageSquare,
+} from "lucide-react";
+import {
+  formatNotificationTimeAgo,
+  getNotificationCategoryMeta,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from "@/lib/notification-ui";
 
 type SummaryNotification = {
   id: string;
@@ -20,15 +34,28 @@ type Props = {
   align?: "left" | "right";
 };
 
-function formatTimeAgo(iso: string) {
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diffMs / 60_000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+function CategoryIcon({ type }: { type: string }) {
+  const meta = getNotificationCategoryMeta(type);
+  const Icon =
+    meta.kind === "message"
+      ? MessageSquare
+      : meta.kind === "quote"
+        ? FileText
+        : meta.kind === "completed"
+          ? CheckCircle2
+          : meta.kind === "alert"
+            ? AlertCircle
+            : meta.kind === "booking"
+              ? Calendar
+              : Bell;
+
+  return (
+    <span
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${meta.iconBg} ${meta.iconColor}`}
+    >
+      <Icon size={16} />
+    </span>
+  );
 }
 
 export default function NotificationBell({
@@ -40,6 +67,7 @@ export default function NotificationBell({
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [items, setItems] = useState<SummaryNotification[]>([]);
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<"all" | "unread">("all");
   const [loadedOnce, setLoadedOnce] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -59,24 +87,22 @@ export default function NotificationBell({
       }
       setLoadedOnce(true);
     } catch {
-      // ignore transient network errors during background polling
+      // ignore transient polling errors
     }
   }, []);
 
   useEffect(() => {
     fetchSummary();
     const timer = window.setInterval(fetchSummary, pollIntervalMs);
+    const onRefresh = () => fetchSummary();
 
-    const onFocus = () => fetchSummary();
-    const onCustomUpdate = () => fetchSummary();
-
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("samb:notifications-updated", onCustomUpdate);
+    window.addEventListener("focus", onRefresh);
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, onRefresh);
 
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("samb:notifications-updated", onCustomUpdate);
+      window.removeEventListener("focus", onRefresh);
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, onRefresh);
     };
   }, [fetchSummary, pollIntervalMs]);
 
@@ -109,7 +135,7 @@ export default function NotificationBell({
         prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
       );
       setUnreadCount((c) => Math.max(0, c - 1));
-      window.dispatchEvent(new Event("samb:notifications-updated"));
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
     } catch {
       // ignore
     }
@@ -124,13 +150,15 @@ export default function NotificationBell({
       if (!res.ok) return;
       setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
-      window.dispatchEvent(new Event("samb:notifications-updated"));
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
     } finally {
       setMarkingAll(false);
     }
   }
 
   const badgeLabel = unreadCount > 99 ? "99+" : String(unreadCount);
+  const visibleItems =
+    tab === "unread" ? items.filter((item) => !item.isRead) : items;
 
   return (
     <div ref={containerRef} className="relative inline-flex">
@@ -143,13 +171,13 @@ export default function NotificationBell({
         }}
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
         aria-expanded={open}
-        className={`relative inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-blue-900 ${
+        className={`relative inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43] ${
           compact ? "h-9 w-9" : "h-10 w-10"
         }`}
       >
-        <Bell size={compact ? 16 : 18} />
+        <Bell size={compact ? 17 : 18} />
         {unreadCount > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 py-0.2 font-mono text-[10px] font-bold leading-4 text-white shadow-xs tabular-nums">
+          <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[19px] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-white tabular-nums">
             {badgeLabel}
           </span>
         )}
@@ -157,84 +185,137 @@ export default function NotificationBell({
 
       {open && (
         <div
-          className={`absolute top-12 z-50 w-80 max-w-[90vw] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ${
+          className={`absolute top-12 z-50 w-[360px] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${
             align === "left" ? "left-0" : "right-0"
           }`}
         >
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-slate-900">
+          {/* Uber / Airbnb style clean header */}
+          <div className="border-b border-slate-100 px-4 pt-3.5 pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold tracking-tight text-slate-900">
                 Notifications
-              </span>
+              </h3>
+
               {unreadCount > 0 && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums">
-                  {unreadCount} unread
-                </span>
+                <button
+                  type="button"
+                  disabled={markingAll}
+                  onClick={markAllRead}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#031c43] transition hover:bg-slate-100 disabled:opacity-50"
+                >
+                  <CheckCheck size={13} />
+                  <span>Mark all read</span>
+                </button>
               )}
             </div>
 
-            {unreadCount > 0 && (
+            {/* Segmented Filter Tabs */}
+            <div className="mt-2.5 inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold">
               <button
                 type="button"
-                disabled={markingAll}
-                onClick={markAllRead}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline disabled:opacity-50"
+                onClick={() => setTab("all")}
+                className={`rounded-md px-3 py-1 transition ${
+                  tab === "all"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
               >
-                <CheckCheck size={12} />
-                Mark all read
+                All
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setTab("unread")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 transition ${
+                  tab === "unread"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <span>Unread</span>
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-[#031c43] px-1.5 py-0.2 font-mono text-[10px] text-white tabular-nums">
+                    {badgeLabel}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+          {/* Notification Feed */}
+          <div className="max-h-[340px] divide-y divide-slate-100 overflow-y-auto">
             {!loadedOnce && items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-slate-400">
+              <p className="px-4 py-8 text-center text-xs text-slate-400">
                 Loading notifications...
               </p>
-            ) : items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-slate-500">
-                You&apos;re all caught up — no notifications yet.
-              </p>
+            ) : visibleItems.length === 0 ? (
+              <div className="px-4 py-9 text-center">
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <Bell size={18} />
+                </span>
+                <p className="mt-2.5 text-xs font-bold text-slate-800">
+                  {tab === "unread"
+                    ? "No unread notifications"
+                    : "No notifications yet"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Updates on bookings, laundry stages, and messages appear here.
+                </p>
+              </div>
             ) : (
-              items.map((item) => (
-                <div
+              visibleItems.map((item) => (
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     if (!item.isRead) markOneRead(item.id);
                   }}
-                  className={`px-4 py-3 text-xs transition ${
+                  className={`flex w-full items-start gap-3 px-4 py-3 text-left transition ${
                     item.isRead
-                      ? "bg-white text-slate-600"
-                      : "bg-blue-50/50 text-slate-900 cursor-pointer hover:bg-blue-50"
+                      ? "bg-white hover:bg-slate-50"
+                      : "bg-blue-50/40 hover:bg-blue-50/80"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-slate-900 leading-snug">
-                      {item.title}
+                  {/* Left Unread Dot Indicator (Uber / Airbnb pattern) */}
+                  <span
+                    className={`mt-3.5 h-2 w-2 shrink-0 rounded-full ${
+                      item.isRead ? "bg-transparent" : "bg-blue-600"
+                    }`}
+                    aria-hidden="true"
+                  />
+
+                  <CategoryIcon type={item.type} />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p
+                        className={`text-xs leading-snug ${
+                          item.isRead
+                            ? "font-semibold text-slate-800"
+                            : "font-extrabold text-slate-950"
+                        }`}
+                      >
+                        {item.title}
+                      </p>
+                      <span className="shrink-0 text-[10px] font-medium text-slate-400">
+                        {formatNotificationTimeAgo(item.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-600">
+                      {item.message}
                     </p>
-                    <span className="shrink-0 text-[10px] text-slate-400">
-                      {formatTimeAgo(item.createdAt)}
-                    </span>
                   </div>
-                  <p className="mt-1 line-clamp-2 leading-relaxed text-slate-600">
-                    {item.message}
-                  </p>
-                  {!item.isRead && (
-                    <span className="mt-1.5 inline-block text-[10px] font-bold text-blue-700">
-                      Click to mark read
-                    </span>
-                  )}
-                </div>
+                </button>
               ))
             )}
           </div>
 
+          {/* Footer Link */}
           <Link
             href="/account/notifications"
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-1 border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#031c43] hover:bg-slate-100"
+            className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-xs font-bold text-[#031c43] transition hover:bg-slate-100"
           >
-            <span>Open all notifications</span>
+            <span>Open Notification Center</span>
             <ChevronRight size={14} />
           </Link>
         </div>

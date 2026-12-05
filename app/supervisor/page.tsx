@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
-  Bell,
   Briefcase,
   CalendarDays,
   CheckCheck,
@@ -17,6 +16,7 @@ import { db } from "@/lib/db";
 import { getSupervisedBookings } from "@/lib/supervisor-data";
 import { formatBookingStatus, formatSupervisionStatus } from "@/lib/workflow";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 export const dynamic = "force-dynamic";
 
@@ -137,18 +137,7 @@ export default async function SupervisorOverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/account/notifications"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 whitespace-nowrap"
-          >
-            <Bell size={16} className="text-slate-500" />
-            <span>Notifications</span>
-            {unreadNotifications > 0 && (
-              <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-blue-800 tabular-nums">
-                {unreadNotifications}
-              </span>
-            )}
-          </Link>
+          <NotificationBell initialUnreadCount={unreadNotifications} />
 
           <Link
             href={

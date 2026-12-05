@@ -28,6 +28,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
 import SignOutButton from "@/components/auth/SignOutButton";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 export const dynamic = "force-dynamic";
 
@@ -212,25 +213,7 @@ export default async function AccountPage() {
 
           {/* User Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/account/notifications"
-              aria-label={`Notifications${unreadNotifications > 0 ? ` (${unreadNotifications} unread)` : ""}`}
-              className="relative inline-flex h-10 w-10 sm:w-auto sm:px-4 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold transition hover:bg-slate-50 hover:text-blue-950 shadow-2xs"
-            >
-              <Bell size={20} className="text-slate-700" aria-hidden="true" />
-              {unreadNotifications > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-600 ring-2 ring-white" />
-                </span>
-              )}
-              <span className="ml-2 hidden text-xs font-bold sm:inline text-slate-800">Alerts</span>
-              {unreadNotifications > 0 && (
-                <span className="ml-1.5 hidden rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white sm:inline">
-                  {unreadNotifications}
-                </span>
-              )}
-            </Link>
+            <NotificationBell initialUnreadCount={unreadNotifications} />
 
             <Link
               href="/account/profile"

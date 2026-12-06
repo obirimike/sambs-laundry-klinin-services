@@ -27,15 +27,6 @@ function getGreeting(hour: number) {
   return "Good evening";
 }
 
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-GH", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
 function formatDateTime(date: Date) {
   return new Intl.DateTimeFormat("en-GH", {
     day: "numeric",

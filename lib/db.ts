@@ -1337,7 +1337,7 @@ function createDatabaseClient(): PrismaClient {
 
   if (!connectionString) {
     console.warn(
-      "[AI Studio] DATABASE_URL is not set — using in-memory mock database."
+      "[AI Studio] DATABASE_URL is not set. Using in-memory mock database."
     );
     return createMockPrismaClient();
   }
@@ -1357,7 +1357,7 @@ function createDatabaseClient(): PrismaClient {
     return new PrismaClient({ adapter });
   } catch (error) {
     console.warn(
-      "[AI Studio] Database connection failed — using in-memory mock database.",
+      "[AI Studio] Database connection failed. Using in-memory mock database.",
       error
     );
     return createMockPrismaClient();

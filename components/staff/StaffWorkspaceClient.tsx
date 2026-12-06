@@ -95,16 +95,6 @@ type FilterKey =
   | "CHANGES_REQUESTED"
   | "COMPLETED";
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GH", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Africa/Accra",
-  });
-}
-
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("en-GH", {
     dateStyle: "medium",
@@ -365,20 +355,21 @@ export default function StaffWorkspaceClient({
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/account/profile"
+              aria-label="Profile"
+              title="Profile"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#031c43]"
+            >
+              <UserRound size={16} />
+            </Link>
+
             <NotificationBell
               initialUnreadCount={unreadNotifications}
               compact
             />
 
-            <Link
-              href="/account/profile"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-            >
-              <UserRound size={14} />
-              <span className="hidden sm:inline">Profile</span>
-            </Link>
-
-            <SignOutButton className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100" />
+            <SignOutButton iconOnly compact />
           </div>
         </div>
       </header>

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim();
   if (!cronSecret) {
     return NextResponse.json(
-      { error: "CRON_SECRET is not configured — job disabled" },
+      { error: "CRON_SECRET is not configured. Job disabled." },
       { status: 503 }
     );
   }

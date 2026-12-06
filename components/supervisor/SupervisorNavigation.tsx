@@ -67,16 +67,18 @@ export default function SupervisorNavigation({
   );
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const mobileOpen = mobileOpenPath === pathname;
-  const [liveUnreadNotifications, setLiveUnreadNotifications] = useState(
-    badges.unreadNotifications
-  );
-
-  useEffect(() => {
-    setLiveUnreadNotifications(badges.unreadNotifications);
-  }, [badges.unreadNotifications]);
+  const [polledUnread, setPolledUnread] = useState<{
+    base: number;
+    value: number;
+  } | null>(null);
+  const liveUnreadNotifications =
+    polledUnread && polledUnread.base === badges.unreadNotifications
+      ? polledUnread.value
+      : badges.unreadNotifications;
 
   useEffect(() => {
     let active = true;
+    const base = badges.unreadNotifications;
     async function pollUnread() {
       try {
         const res = await fetch("/api/notifications?summary=1", {
@@ -85,7 +87,7 @@ export default function SupervisorNavigation({
         if (!res.ok) return;
         const data = await res.json();
         if (active && typeof data.unreadCount === "number") {
-          setLiveUnreadNotifications(data.unreadCount);
+          setPolledUnread({ base, value: data.unreadCount });
         }
       } catch {
         // ignore transient network errors
@@ -100,7 +102,7 @@ export default function SupervisorNavigation({
       window.removeEventListener("samb:notifications-updated", pollUnread);
       window.removeEventListener("focus", pollUnread);
     };
-  }, []);
+  }, [badges.unreadNotifications]);
 
   const navItems = [
     { href: "/supervisor", label: "Overview", icon: LayoutDashboard },
@@ -460,6 +462,7 @@ export default function SupervisorNavigation({
             </div>
           )}
           <SignOutButton
+            iconOnly={isCollapsed}
             className={`w-full justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 ${
               isCollapsed ? "px-2 py-2" : "py-2 text-xs font-semibold"
             }`}

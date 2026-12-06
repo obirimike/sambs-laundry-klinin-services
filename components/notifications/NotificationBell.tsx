@@ -92,19 +92,38 @@ export default function NotificationBell({
   }, []);
 
   useEffect(() => {
-    fetchSummary();
-    const timer = window.setInterval(fetchSummary, pollIntervalMs);
-    const onRefresh = () => fetchSummary();
+    let cancelled = false;
 
-    window.addEventListener("focus", onRefresh);
-    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, onRefresh);
+    const load = () => {
+      fetch("/api/notifications?summary=1", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data) return;
+          if (typeof data.unreadCount === "number") {
+            setUnreadCount(data.unreadCount);
+          }
+          if (Array.isArray(data.notifications)) {
+            setItems(data.notifications);
+          }
+          setLoadedOnce(true);
+        })
+        .catch(() => {
+          // ignore transient polling errors
+        });
+    };
+
+    load();
+    const timer = window.setInterval(load, pollIntervalMs);
+    window.addEventListener("focus", load);
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, load);
 
     return () => {
+      cancelled = true;
       window.clearInterval(timer);
-      window.removeEventListener("focus", onRefresh);
-      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, onRefresh);
+      window.removeEventListener("focus", load);
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, load);
     };
-  }, [fetchSummary, pollIntervalMs]);
+  }, [pollIntervalMs]);
 
   useEffect(() => {
     if (!open) return;
@@ -185,8 +204,10 @@ export default function NotificationBell({
 
       {open && (
         <div
-          className={`absolute top-12 z-50 w-[360px] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${
-            align === "left" ? "left-0" : "right-0"
+          className={`fixed inset-x-3 top-[72px] z-50 w-auto overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:inset-x-auto sm:top-12 sm:w-[360px] sm:max-w-[92vw] ${
+            align === "left"
+              ? "sm:left-0 sm:right-auto"
+              : "sm:right-0 sm:left-auto"
           }`}
         >
           {/* Uber / Airbnb style clean header */}

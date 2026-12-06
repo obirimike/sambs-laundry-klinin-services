@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { UserRound } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import SignOutButton from "@/components/auth/SignOutButton";
@@ -89,35 +90,38 @@ export default async function NavBar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          {isSignedIn && (
-            <NotificationBell initialUnreadCount={unreadNotificationCount} />
-          )}
+        <div className="hidden items-center gap-2.5 md:flex">
           {isStaff || isSupervisor ? (
             <>
               <Link
                 href={dashboardHref}
-                className="rounded-xl bg-[#031c43] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+                aria-label={dashboardLabel}
+                title={dashboardLabel}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
               >
-                {dashboardLabel}
+                <UserRound size={18} />
               </Link>
-              <SignOutButton className="px-4 py-2.5" />
+              <NotificationBell initialUnreadCount={unreadNotificationCount} />
+              <SignOutButton iconOnly />
             </>
           ) : isSignedIn ? (
             <>
-              <Link
-                href={dashboardHref}
-                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-              >
-                {dashboardLabel}
-              </Link>
               <Link
                 href={bookingHref}
                 className="rounded-xl bg-[#031c43] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
               >
                 {bookingLabel}
               </Link>
-              {!isAdmin && <SignOutButton className="px-4 py-2.5" />}
+              <Link
+                href={dashboardHref}
+                aria-label={dashboardLabel}
+                title={dashboardLabel}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
+              >
+                <UserRound size={18} />
+              </Link>
+              <NotificationBell initialUnreadCount={unreadNotificationCount} />
+              {!isAdmin && <SignOutButton iconOnly />}
             </>
           ) : (
             <>

@@ -212,19 +212,19 @@ export default async function AccountPage() {
           </Link>
 
           {/* User Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <NotificationBell initialUnreadCount={unreadNotifications} />
-
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <Link
               href="/account/profile"
               aria-label="Profile"
-              className="inline-flex h-10 w-10 sm:w-auto sm:px-4 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold transition hover:bg-slate-50 hover:text-slate-900 shadow-2xs"
+              title="Profile"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
             >
-              <User size={18} className="text-slate-700" />
-              <span className="hidden text-xs font-bold sm:inline">Profile</span>
+              <User size={18} />
             </Link>
 
-            <SignOutButton className="h-10 px-3.5 text-xs font-bold rounded-xl border-slate-300" />
+            <NotificationBell initialUnreadCount={unreadNotifications} />
+
+            <SignOutButton iconOnly />
           </div>
         </div>
       </header>

@@ -157,7 +157,7 @@ export async function uploadCvDocument(
   const cleanFileName = sanitizeFileName(originalName);
 
   if (!isSupabaseConfigured()) {
-    console.warn("[AI Studio] Supabase Storage not configured — storing CV in memory.");
+    console.warn("[AI Studio] Supabase Storage not configured. Storing CV in memory.");
     memoryCvStore.set(storagePath, {
       buffer,
       mimeType: normalizedMime,

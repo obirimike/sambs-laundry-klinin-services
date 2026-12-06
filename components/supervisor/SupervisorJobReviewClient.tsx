@@ -488,9 +488,9 @@ export default function SupervisorJobReviewClient({
                 <div>
                   <span className="font-semibold text-slate-900">
                     {review.reviewer.name} ({review.reviewerRole})
-                  </span>{" "}
+                  </span>
                   <span className="text-slate-600">
-                    — {review.decision.replaceAll("_", " ")}
+                    : {review.decision.replaceAll("_", " ")}
                   </span>
                   {review.comment && (
                     <p className="mt-1 text-slate-700">{review.comment}</p>

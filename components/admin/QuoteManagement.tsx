@@ -110,7 +110,7 @@ function formatMoney(amount: number | string, currency = "GHS") {
 }
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "Not set";
 
   return new Date(value).toLocaleDateString("en-GH", {
     day: "numeric",
@@ -955,7 +955,7 @@ export default function QuoteManagement({
                 <option value="">Select a booking</option>
                 {bookings.map((booking) => (
                   <option key={booking.id} value={booking.id}>
-                    {booking.bookingNumber} — {booking.customer.name} —{" "}
+                    {booking.bookingNumber} · {booking.customer.name} ·{" "}
                     {booking.service.name}
                   </option>
                 ))}

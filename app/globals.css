@@ -21,7 +21,7 @@
 
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Ensure HTML5 date and time inputs properly respect container bounds and box-sizing across mobile browsers (including iOS Safari and Android Chrome) */

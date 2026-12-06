@@ -221,7 +221,7 @@ export default function RegisterPage() {
               </button>
             </div>
 
-            {/* Strength indicator — shown only once the user starts typing */}
+            {/* Strength indicator (shown only once the user starts typing) */}
             <PasswordStrengthIndicator password={password} />
           </div>
 

@@ -26,14 +26,6 @@ type Props = {
   bookings: SupervisedBookingDTO[];
 };
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GH", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export default function SupervisorJobsView({
   title,
   subtitle,

@@ -126,7 +126,7 @@ export default function AuditRetentionPanel({ initialPolicy }: Props) {
             <p className="mt-0.5 text-xs text-slate-500">
               {enabled
                 ? "Logs are purged automatically on a nightly schedule."
-                : "Purge is paused — logs accumulate until re-enabled."}
+                : "Purge is paused. Logs will accumulate until re-enabled."}
             </p>
           </div>
           <button
@@ -216,7 +216,7 @@ export default function AuditRetentionPanel({ initialPolicy }: Props) {
             <p className="mt-1.5 text-sm font-semibold text-slate-800">
               {policy.lastRunCount != null
                 ? policy.lastRunCount.toLocaleString()
-                : "—"}
+                : "N/A"}
             </p>
           </div>
         </div>

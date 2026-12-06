@@ -108,7 +108,7 @@ export default async function AdminAuditLogsPage() {
         deletions across the SAMB&apos;s operations platform.
       </p>
 
-      {/* Retention policy panel — sits above the log viewer */}
+      {/* Retention policy panel (sits above the log viewer) */}
       <AuditRetentionPanel initialPolicy={policy} />
 
       {/* Log viewer */}

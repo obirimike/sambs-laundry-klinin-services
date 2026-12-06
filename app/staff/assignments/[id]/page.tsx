@@ -29,16 +29,6 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-function formatDate(value: Date) {
-  return value.toLocaleDateString("en-GH", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Africa/Accra",
-  });
-}
-
 function formatDateTime(value: Date) {
   return value.toLocaleString("en-GH", {
     dateStyle: "medium",

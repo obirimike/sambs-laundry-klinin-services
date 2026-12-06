@@ -109,7 +109,7 @@ export async function sendBookingStatusEmail({
     const { data, error } = await emailConfig.resend.emails.send({
       from: emailConfig.fromAddress,
       to: [to],
-      subject: `${content.title} — ${bookingNumber}`,
+      subject: `${content.title} (${bookingNumber})`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#172033;line-height:1.6">
           <div style="background:#123b73;padding:24px;border-radius:12px 12px 0 0">
@@ -275,7 +275,7 @@ export async function sendQuoteEmail({
     const { data, error } = await emailConfig.resend.emails.send({
       from: emailConfig.fromAddress,
       to: [to],
-      subject: `Your service quote ${quoteNumber} — SAMB`,
+      subject: `Your SAMB's service quote (${quoteNumber})`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#172033;line-height:1.6">
           <div style="background:#123b73;padding:24px;border-radius:12px 12px 0 0">

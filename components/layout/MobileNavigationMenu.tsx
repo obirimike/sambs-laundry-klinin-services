@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -34,12 +34,23 @@ export default function MobileNavigationMenu({
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <div className="relative flex items-center gap-2 md:hidden">
+    <div className="relative flex items-center gap-1.5 md:hidden">
       {isSignedIn && (
-        <NotificationBell
-          initialUnreadCount={unreadNotificationCount}
-          compact
-        />
+        <>
+          <Link
+            href={dashboardHref}
+            aria-label={dashboardLabel}
+            title={dashboardLabel}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-[#031c43]"
+          >
+            <UserRound size={17} />
+          </Link>
+          <NotificationBell
+            initialUnreadCount={unreadNotificationCount}
+            compact
+          />
+          {!isAdmin && <SignOutButton iconOnly compact />}
+        </>
       )}
       <button
         type="button"
@@ -47,9 +58,9 @@ export default function MobileNavigationMenu({
         aria-expanded={isOpen}
         aria-controls="mobile-navigation"
         onClick={() => setIsOpen((current) => !current)}
-        className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+        {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
       </button>
 
       {isOpen && (
@@ -125,8 +136,11 @@ export default function MobileNavigationMenu({
           </div>
 
           {!isAdmin && isSignedIn && (
-            <div className="mt-3 border-t border-slate-100 pt-3">
-              <SignOutButton className="w-full justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100" />
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 px-1">
+              <span className="text-xs font-semibold text-slate-500">
+                Sign out
+              </span>
+              <SignOutButton iconOnly compact />
             </div>
           )}
         </div>

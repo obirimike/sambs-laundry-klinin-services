@@ -3,7 +3,7 @@ import Skeleton from "@/components/ui/Skeleton";
 export default function CustomerQuotesLoading() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-7">
-      {/* Account Quotes header — matches the real page's gradient banner */}
+      {/* Account Quotes header (matches the real page's gradient banner) */}
       <header className="rounded-2xl bg-[#031c43] p-6 text-white sm:p-8 space-y-3">
         <Skeleton className="h-4 w-28 rounded" variant="glass" />
         <Skeleton className="h-8 w-60 rounded-xl" variant="glass" />

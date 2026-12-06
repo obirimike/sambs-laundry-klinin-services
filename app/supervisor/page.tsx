@@ -20,14 +20,6 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 
 export const dynamic = "force-dynamic";
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GH", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export default async function SupervisorOverviewPage() {
   const session = await auth();
 

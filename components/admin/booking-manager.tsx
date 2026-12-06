@@ -208,7 +208,7 @@ export default function BookingManager({
         supervisionStatus === "SUPERVISOR_APPROVED" && (
           <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs leading-relaxed text-emerald-900">
             <p className="font-semibold">
-              Supervisor approved — ready for final administrator release.
+              Supervisor approved and ready for final administrator release.
             </p>
             <Link
               href="/admin/approvals"

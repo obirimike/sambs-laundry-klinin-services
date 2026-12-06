@@ -5,7 +5,7 @@
  *
  * Displays a colour-coded strength bar and a criteria checklist while the
  * user types a password. Intended for use on registration / password-change
- * forms only — never on login forms.
+ * forms only (never on login forms).
  */
 
 interface Criterion {

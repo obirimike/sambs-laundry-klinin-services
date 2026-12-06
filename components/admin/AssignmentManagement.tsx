@@ -67,14 +67,6 @@ type Props = {
   supervisors: PersonOption[];
 };
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GH", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("en-GH", {
     dateStyle: "medium",
@@ -776,10 +768,10 @@ export default function AssignmentManagement({
                             {" · "}By {assignment.assignedByName}
                           </p>
                           <p className="mt-0.5 text-slate-500">
-                            Unassigned{" "}
+                            Unassigned:{" "}
                             {assignment.unassignedAt
                               ? formatDateTime(assignment.unassignedAt)
-                              : "—"}
+                              : "Not recorded"}
                             {assignment.unassignedByName
                               ? ` · By ${assignment.unassignedByName}`
                               : ""}

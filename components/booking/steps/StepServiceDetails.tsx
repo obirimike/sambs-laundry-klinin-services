@@ -245,7 +245,7 @@ export default function StepServiceDetails({
               Quick Details for {selectedService.name}
             </h2>
             <p className="mt-0.5 text-xs sm:text-sm font-medium text-slate-600">
-              Just a couple of quick answers so our team can prepare accurately — extra details are optional.
+              Just a couple of quick answers so our team can prepare accurately. Extra details are optional.
             </p>
           </div>
 

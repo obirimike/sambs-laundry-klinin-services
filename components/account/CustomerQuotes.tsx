@@ -73,7 +73,7 @@ function money(amount: number | string, currency: string) {
 }
 
 function dateLabel(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "Not set";
 
   return new Date(value).toLocaleDateString("en-GH", {
     day: "numeric",

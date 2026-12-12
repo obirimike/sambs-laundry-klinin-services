@@ -112,6 +112,8 @@ export default async function AdminQuotesPage() {
     revision: quote.revision,
     previousQuoteId: quote.previousQuoteId,
     amount: quote.amount.toString(),
+    discountAmount: quote.discountAmount.toString(),
+    discountDescription: quote.discountDescription ?? null,
     currency: quote.currency,
     status: quote.status,
     terms: quote.terms,

@@ -296,10 +296,10 @@ export default function ApplicationTracker() {
             <p className="text-xs text-slate-500">
               Need assistance? Email us at{" "}
               <a
-                href="mailto:info@sambsklining.com"
+                href="mailto:sambsklining.com"
                 className="font-semibold text-blue-700 hover:underline"
               >
-                info@sambsklining.com
+                sambsklining.com
               </a>{" "}
               referencing your code.
             </p>

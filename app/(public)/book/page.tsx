@@ -24,7 +24,7 @@ const BookingForm = dynamic(
 );
 
 type BookingPageProps = {
-  searchParams: Promise<{ service?: string; repeat?: string }>;
+  searchParams: Promise<{ service?: string; repeat?: string; promo?: string }>;
 };
 
 export default async function BookingPage({
@@ -32,10 +32,11 @@ export default async function BookingPage({
 }: BookingPageProps) {
   const query = await searchParams;
 
-  // Preserve the selected service or repeat target when the customer signs in.
+  // Preserve the selected service, repeat target, or promo code when the customer signs in.
   const queryParams = new URLSearchParams();
   if (query.service) queryParams.set("service", query.service);
   if (query.repeat) queryParams.set("repeat", query.repeat);
+  if (query.promo) queryParams.set("promo", query.promo);
   const queryString = queryParams.toString();
   const bookingPath = queryString ? `/book?${queryString}` : "/book";
 
@@ -49,7 +50,7 @@ export default async function BookingPage({
     redirect("/account");
   }
 
-  const [services, repeatBooking] = await Promise.all([
+  const [services, repeatBooking, savedAddresses, customerAccount] = await Promise.all([
     db.service.findMany({
       where: { status: "ACTIVE" },
       select: {
@@ -78,6 +79,21 @@ export default async function BookingPage({
           },
         })
       : Promise.resolve(null),
+    db.savedAddress.findMany({
+      where: { userId: session.user.id },
+      orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
+      select: {
+        id: true,
+        label: true,
+        address: true,
+        landmark: true,
+        isDefault: true,
+      },
+    }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { referralCreditBalance: true },
+    }),
   ]);
 
   const selectedService = query.service
@@ -132,6 +148,9 @@ export default async function BookingPage({
             services={services}
             initialServiceId={selectedService?.id}
             repeatData={repeatData}
+            savedAddresses={savedAddresses}
+            referralCreditBalance={Number(customerAccount?.referralCreditBalance ?? 0)}
+            initialPromoCode={query.promo?.toUpperCase()}
           />
         </div>
       </section>

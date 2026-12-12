@@ -28,6 +28,9 @@ type QuoteRecord = {
   revision: number;
   previousQuoteId: string | null;
   amount: string;
+  subtotalAmount?: string | null;
+  discountAmount?: string;
+  discountDescription?: string | null;
   currency: string;
   status: QuoteStatus;
   breakdown: unknown;
@@ -476,6 +479,26 @@ export default function CustomerQuotes({ initialQuotes }: Props) {
                           </tbody>
                         </table>
                       </div>
+                      {Number(quote.discountAmount || 0) > 0 && (
+                        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-slate-700">
+                            <span>Subtotal</span>
+                            <span>
+                              {money(quote.subtotalAmount || quote.amount, quote.currency)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 font-semibold text-emerald-800">
+                            <span>
+                              {quote.discountDescription || "Promo / Referral Discount"}
+                            </span>
+                            <span>-{money(quote.discountAmount || "0", quote.currency)}</span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 pt-2 font-bold text-slate-950">
+                            <span>Final Quote Total</span>
+                            <span>{money(quote.amount, quote.currency)}</span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 

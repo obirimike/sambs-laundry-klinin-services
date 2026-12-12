@@ -59,6 +59,8 @@ export default async function AccountPage() {
     completedBookings,
     pendingQuotesCount,
     unreadNotifications,
+    customerProfileMeta,
+    savedAddressCount,
   ] = await Promise.all([
     db.booking.findMany({
       where: {
@@ -121,7 +123,16 @@ export default async function AccountPage() {
         isRead: false,
       },
     }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { referralCreditBalance: true },
+    }),
+    db.savedAddress.count({
+      where: { userId: session.user.id },
+    }),
   ]);
+
+  const referralCredit = Number(customerProfileMeta?.referralCreditBalance ?? 0);
 
   const firstName = session.user.name?.split(" ")[0] || "Customer";
 
@@ -367,7 +378,7 @@ export default async function AccountPage() {
             </h2>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {/* Portal 1: Quotes */}
             <Link
               href="/account/quotes"
@@ -429,7 +440,7 @@ export default async function AccountPage() {
             {/* Portal 3: Services Catalog */}
             <Link
               href="/services"
-              className="group relative flex items-center justify-between rounded-2xl border border-slate-300 bg-white p-4.5 sm:p-5 shadow-sm transition hover:border-emerald-700 hover:shadow-md sm:col-span-2 lg:col-span-1"
+              className="group relative flex items-center justify-between rounded-2xl border border-slate-300 bg-white p-4.5 sm:p-5 shadow-sm transition hover:border-emerald-700 hover:shadow-md"
             >
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-900 shadow-inner">
@@ -446,6 +457,35 @@ export default async function AccountPage() {
               </div>
 
               <ChevronRight size={20} className="text-slate-500 group-hover:translate-x-1 group-hover:text-emerald-900 transition" />
+            </Link>
+
+            {/* Portal 4: Saved Addresses & Referral Credits */}
+            <Link
+              href="/account/profile"
+              className="group relative flex items-center justify-between rounded-2xl border border-slate-300 bg-white p-4.5 sm:p-5 shadow-sm transition hover:border-blue-700 hover:shadow-md"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-900 shadow-inner">
+                  <MapPin size={22} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-blue-900 transition">
+                    Addresses &amp; Referrals
+                  </h3>
+                  <p className="text-xs font-medium text-slate-600 mt-0.5">
+                    {savedAddressCount} saved {savedAddressCount === 1 ? "address" : "addresses"} · Invite &amp; earn credit
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {referralCredit > 0 && (
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-900">
+                    GHS {referralCredit.toFixed(2)}
+                  </span>
+                )}
+                <ChevronRight size={20} className="text-slate-500 group-hover:translate-x-1 group-hover:text-blue-900 transition" />
+              </div>
             </Link>
           </div>
         </section>
@@ -493,7 +533,7 @@ export default async function AccountPage() {
               </div>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               {bookings.map((booking) => {
                 const badge = getStatusBadge(booking.status);
                 const formattedDate = formatBookingDateRange(

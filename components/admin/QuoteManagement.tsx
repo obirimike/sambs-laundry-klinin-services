@@ -38,6 +38,8 @@ type QuoteRecord = {
   revision: number;
   previousQuoteId: string | null;
   amount: string | number;
+  discountAmount?: string | number;
+  discountDescription?: string | null;
   currency: string;
   status: QuoteStatus;
   terms: string | null;
@@ -781,7 +783,15 @@ export default function QuoteManagement({
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-900">
-                        {formatMoney(quote.amount, quote.currency)}
+                        <div>{formatMoney(quote.amount, quote.currency)}</div>
+                        {Number(quote.discountAmount || 0) > 0 && (
+                          <p className="mt-1 whitespace-normal text-[11px] font-medium text-emerald-700">
+                            Saved {formatMoney(quote.discountAmount || 0, quote.currency)}
+                            {quote.discountDescription
+                              ? ` (${quote.discountDescription})`
+                              : ""}
+                          </p>
+                        )}
                       </td>
 
                       <td className="px-5 py-4">

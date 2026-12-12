@@ -138,20 +138,60 @@ export async function POST(
       normalizedDecision === "ACCEPT" ? "ACCEPTED" : "DECLINED";
 
     const now = new Date();
+    const creditNeeded = Number(quote.appliedReferralCredit);
 
-    const updated = await db.quote.updateMany({
-      where: {
-        id: quote.id,
-        status: "SENT",
-      },
-      data: {
-        status: newStatus,
-        respondedAt: now,
-        responseNote: responseNote || null,
-      },
+    const txResult = await db.$transaction(async (tx) => {
+      if (normalizedDecision === "ACCEPT" && creditNeeded > 0) {
+        const creditDeducted = await tx.user.updateMany({
+          where: {
+            id: session.user.id,
+            referralCreditBalance: { gte: creditNeeded },
+          },
+          data: {
+            referralCreditBalance: { decrement: creditNeeded },
+          },
+        });
+
+        if (creditDeducted.count !== 1) {
+          return { kind: "INSUFFICIENT_CREDIT" as const };
+        }
+
+        await tx.booking.update({
+          where: { id: quote.bookingId },
+          data: { referralCreditApplied: creditNeeded },
+        });
+      }
+
+      const updated = await tx.quote.updateMany({
+        where: {
+          id: quote.id,
+          status: "SENT",
+        },
+        data: {
+          status: newStatus,
+          respondedAt: now,
+          responseNote: responseNote || null,
+        },
+      });
+
+      if (updated.count !== 1) {
+        return { kind: "CONFLICT" as const };
+      }
+
+      return { kind: "OK" as const };
     });
 
-    if (updated.count !== 1) {
+    if (txResult.kind === "INSUFFICIENT_CREDIT") {
+      return NextResponse.json(
+        {
+          message:
+            "Your available referral credit balance changed since this quote was issued. Please ask an administrator to revise the quote.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (txResult.kind === "CONFLICT") {
       return NextResponse.json(
         { message: "This quote has already received a response. Refresh the page." },
         { status: 409 }

@@ -48,12 +48,28 @@
       "model": "PasswordResetToken",
       "namespace": "public"
     },
+    "PromoCode": {
+      "model": "PromoCode",
+      "namespace": "public"
+    },
+    "PromoCodeService": {
+      "model": "PromoCodeService",
+      "namespace": "public"
+    },
     "Quote": {
       "model": "Quote",
       "namespace": "public"
     },
+    "Referral": {
+      "model": "Referral",
+      "namespace": "public"
+    },
     "Review": {
       "model": "Review",
+      "namespace": "public"
+    },
+    "SavedAddress": {
+      "model": "SavedAddress",
       "namespace": "public"
     },
     "Service": {
@@ -165,6 +181,19 @@
               }
             ]
           },
+          "DiscountType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PERCENTAGE",
+                "value": "PERCENTAGE"
+              },
+              {
+                "name": "FIXED_GHS",
+                "value": "FIXED_GHS"
+              }
+            ]
+          },
           "EmploymentType": {
             "codecId": "pg/text@1",
             "members": [
@@ -245,6 +274,23 @@
               {
                 "name": "WITHDRAWN",
                 "value": "WITHDRAWN"
+              }
+            ]
+          },
+          "ReferralStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "QUALIFIED",
+                "value": "QUALIFIED"
+              },
+              {
+                "name": "REWARDED",
+                "value": "REWARDED"
               }
             ]
           },
@@ -778,6 +824,13 @@
                   "kind": "scalar"
                 }
               },
+              "discountLabel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "estimatedSize": {
                 "nullable": true,
                 "type": {
@@ -867,11 +920,36 @@
                   "kind": "scalar"
                 }
               },
+              "promoCodeId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "promoCodeUsed": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "propertyType": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "referralCreditApplied": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
                 }
               },
               "serviceDetails": {
@@ -916,6 +994,13 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "useReferralCredit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -963,6 +1048,22 @@
                 },
                 "to": {
                   "model": "BookingMessage",
+                  "namespace": "public"
+                }
+              },
+              "promoCode": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "promoCodeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCode",
                   "namespace": "public"
                 }
               },
@@ -1040,6 +1141,9 @@
                 "customerId": {
                   "column": "customerId"
                 },
+                "discountLabel": {
+                  "column": "discountLabel"
+                },
                 "estimatedSize": {
                   "column": "estimatedSize"
                 },
@@ -1073,8 +1177,17 @@
                 "preferredTime": {
                   "column": "preferredTime"
                 },
+                "promoCodeId": {
+                  "column": "promoCodeId"
+                },
+                "promoCodeUsed": {
+                  "column": "promoCodeUsed"
+                },
                 "propertyType": {
                   "column": "propertyType"
+                },
+                "referralCreditApplied": {
+                  "column": "referralCreditApplied"
                 },
                 "serviceDetails": {
                   "column": "serviceDetails"
@@ -1090,6 +1203,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "useReferralCredit": {
+                  "column": "useReferralCredit"
                 }
               },
               "namespaceId": "public",
@@ -1411,6 +1527,31 @@
                   "kind": "scalar"
                 }
               },
+              "referralEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "referralFriendDiscountPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "referralRewardGhs": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
               "rescheduleCutoffHours": {
                 "nullable": false,
                 "type": {
@@ -1467,6 +1608,15 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "referralEnabled": {
+                  "column": "referralEnabled"
+                },
+                "referralFriendDiscountPercent": {
+                  "column": "referralFriendDiscountPercent"
+                },
+                "referralRewardGhs": {
+                  "column": "referralRewardGhs"
                 },
                 "rescheduleCutoffHours": {
                   "column": "rescheduleCutoffHours"
@@ -2008,9 +2158,380 @@
               "table": "PasswordResetToken"
             }
           },
+          "PromoCode": {
+            "fields": {
+              "bannerText": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bannerTitle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "discountType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "DiscountType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "discountValue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "expiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "firstTimeOnly": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxUses": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minOrderAmount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "showAsBanner": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "startsAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usedCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bookings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "promoCodeId"
+                  ]
+                },
+                "to": {
+                  "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "quotes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "appliedPromoCodeId"
+                  ]
+                },
+                "to": {
+                  "model": "Quote",
+                  "namespace": "public"
+                }
+              },
+              "services": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "promoCodeId"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCodeService",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bannerText": {
+                  "column": "bannerText"
+                },
+                "bannerTitle": {
+                  "column": "bannerTitle"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "discountType": {
+                  "column": "discountType"
+                },
+                "discountValue": {
+                  "column": "discountValue"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "firstTimeOnly": {
+                  "column": "firstTimeOnly"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "maxUses": {
+                  "column": "maxUses"
+                },
+                "minOrderAmount": {
+                  "column": "minOrderAmount"
+                },
+                "showAsBanner": {
+                  "column": "showAsBanner"
+                },
+                "startsAt": {
+                  "column": "startsAt"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usedCount": {
+                  "column": "usedCount"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PromoCode"
+            }
+          },
+          "PromoCodeService": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "promoCodeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "serviceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "promoCode": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "promoCodeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCode",
+                  "namespace": "public"
+                }
+              },
+              "service": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serviceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Service",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "promoCodeId": {
+                  "column": "promoCodeId"
+                },
+                "serviceId": {
+                  "column": "serviceId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PromoCodeService"
+            }
+          },
           "Quote": {
             "fields": {
               "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "appliedPromoCodeId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "appliedReferralCredit": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
@@ -2054,6 +2575,24 @@
               },
               "currency": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "discountAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "discountDescription": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2137,6 +2676,17 @@
                   "plane": "domain"
                 }
               },
+              "subtotalAmount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
               "terms": {
                 "nullable": true,
                 "type": {
@@ -2156,6 +2706,22 @@
               }
             },
             "relations": {
+              "appliedPromoCode": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "appliedPromoCodeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCode",
+                  "namespace": "public"
+                }
+              },
               "booking": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -2225,6 +2791,12 @@
                 "amount": {
                   "column": "amount"
                 },
+                "appliedPromoCodeId": {
+                  "column": "appliedPromoCodeId"
+                },
+                "appliedReferralCredit": {
+                  "column": "appliedReferralCredit"
+                },
                 "bookingId": {
                   "column": "bookingId"
                 },
@@ -2239,6 +2811,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "discountAmount": {
+                  "column": "discountAmount"
+                },
+                "discountDescription": {
+                  "column": "discountDescription"
                 },
                 "expiresAt": {
                   "column": "expiresAt"
@@ -2267,6 +2845,9 @@
                 "status": {
                   "column": "status"
                 },
+                "subtotalAmount": {
+                  "column": "subtotalAmount"
+                },
                 "terms": {
                   "column": "terms"
                 },
@@ -2276,6 +2857,183 @@
               },
               "namespaceId": "public",
               "table": "Quote"
+            }
+          },
+          "Referral": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "friendDiscountPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refereeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referralCodeUsed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referrerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referrerRewardAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "rewardedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "rewardedBookingId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ReferralStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "referee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "refereeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "referrer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "referrerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "friendDiscountPercent": {
+                  "column": "friendDiscountPercent"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "refereeId": {
+                  "column": "refereeId"
+                },
+                "referralCodeUsed": {
+                  "column": "referralCodeUsed"
+                },
+                "referrerId": {
+                  "column": "referrerId"
+                },
+                "referrerRewardAmount": {
+                  "column": "referrerRewardAmount"
+                },
+                "rewardedAt": {
+                  "column": "rewardedAt"
+                },
+                "rewardedBookingId": {
+                  "column": "rewardedBookingId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Referral"
             }
           },
           "Review": {
@@ -2489,6 +3247,120 @@
               "table": "Review"
             }
           },
+          "SavedAddress": {
+            "fields": {
+              "address": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isDefault": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "landmark": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isDefault": {
+                  "column": "isDefault"
+                },
+                "label": {
+                  "column": "label"
+                },
+                "landmark": {
+                  "column": "landmark"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SavedAddress"
+            }
+          },
           "Service": {
             "fields": {
               "category": {
@@ -2586,6 +3458,21 @@
                 },
                 "to": {
                   "model": "Booking",
+                  "namespace": "public"
+                }
+              },
+              "promoTargets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "serviceId"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCodeService",
                   "namespace": "public"
                 }
               },
@@ -2693,6 +3580,31 @@
                 }
               },
               "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referralCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referralCreditBalance": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "referredById": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2881,6 +3793,21 @@
                   "namespace": "public"
                 }
               },
+              "promosCreated": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "PromoCode",
+                  "namespace": "public"
+                }
+              },
               "quotesCreated": {
                 "cardinality": "1:N",
                 "on": {
@@ -2893,6 +3820,68 @@
                 },
                 "to": {
                   "model": "Quote",
+                  "namespace": "public"
+                }
+              },
+              "referralRecord": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "refereeId"
+                  ]
+                },
+                "to": {
+                  "model": "Referral",
+                  "namespace": "public"
+                }
+              },
+              "referralsMade": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "referrerId"
+                  ]
+                },
+                "to": {
+                  "model": "Referral",
+                  "namespace": "public"
+                }
+              },
+              "referredBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "referredById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "referredUsers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "referredById"
+                  ]
+                },
+                "to": {
+                  "model": "User",
                   "namespace": "public"
                 }
               },
@@ -2941,6 +3930,21 @@
                   "namespace": "public"
                 }
               },
+              "savedAddresses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "SavedAddress",
+                  "namespace": "public"
+                }
+              },
               "vacanciesCreated": {
                 "cardinality": "1:N",
                 "on": {
@@ -2979,6 +3983,15 @@
                 },
                 "phone": {
                   "column": "phone"
+                },
+                "referralCode": {
+                  "column": "referralCode"
+                },
+                "referralCreditBalance": {
+                  "column": "referralCreditBalance"
+                },
+                "referredById": {
+                  "column": "referredById"
                 },
                 "role": {
                   "column": "role"
@@ -3711,6 +4724,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "discountLabel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "estimatedSize": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3778,10 +4796,33 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "promoCodeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "promoCodeUsed": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "propertyType": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "referralCreditApplied": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
                 },
                 "serviceDetails": {
                   "codecId": "pg/json@1",
@@ -3820,6 +4861,15 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "useReferralCredit": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
@@ -3862,6 +4912,26 @@
                     "namespaceId": "public",
                     "tableName": "Service"
                   }
+                },
+                {
+                  "index": {
+                    "name": "Booking_promoCodeId_idx_a1219b1c"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "promoCodeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Booking"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCode"
+                  }
                 }
               ],
               "indexes": [
@@ -3895,6 +4965,14 @@
                   ],
                   "name": "Booking_preferredEndDate_idx_66fda929",
                   "prefix": "Booking_preferredEndDate_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "promoCodeId"
+                  ],
+                  "name": "Booking_promoCodeId_idx_a1219b1c",
+                  "prefix": "Booking_promoCodeId_idx",
                   "unique": false
                 },
                 {
@@ -4296,6 +5374,37 @@
                     "value": "default"
                   },
                   "nullable": false
+                },
+                "referralEnabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "referralFriendDiscountPercent": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 10
+                  },
+                  "nullable": false
+                },
+                "referralRewardGhs": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "20.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
                 },
                 "rescheduleCutoffHours": {
                   "codecId": "pg/int4@1",
@@ -4854,6 +5963,310 @@
                 }
               ]
             },
+            "PromoCode": {
+              "checks": [
+                {
+                  "expression": "\"discountType\" IN ('PERCENTAGE', 'FIXED_GHS')",
+                  "name": "PromoCode_discountType_check_29cca6d3",
+                  "prefix": "PromoCode_discountType_check"
+                }
+              ],
+              "columns": {
+                "bannerText": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "bannerTitle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "discountType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PERCENTAGE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "DiscountType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "discountValue": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "firstTimeOnly": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "maxUses": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "minOrderAmount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "showAsBanner": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "startsAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usedCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PromoCode_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCode"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "PromoCode_createdById_idx_8bf640ed",
+                  "prefix": "PromoCode_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "PromoCode_expiresAt_idx_6b6b8c10",
+                  "prefix": "PromoCode_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "isActive",
+                    "showAsBanner"
+                  ],
+                  "name": "PromoCode_isActive_showAsBanner_idx_9c6e2868",
+                  "prefix": "PromoCode_isActive_showAsBanner_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "code"
+                  ]
+                }
+              ]
+            },
+            "PromoCodeService": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "promoCodeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "serviceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PromoCodeService_promoCodeId_idx_a1219b1c"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "promoCodeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCodeService"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCode"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PromoCodeService_serviceId_idx_b5d9acbf"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serviceId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCodeService"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Service"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "promoCodeId"
+                  ],
+                  "name": "PromoCodeService_promoCodeId_idx_a1219b1c",
+                  "prefix": "PromoCodeService_promoCodeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serviceId"
+                  ],
+                  "name": "PromoCodeService_serviceId_idx_b5d9acbf",
+                  "prefix": "PromoCodeService_serviceId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "promoCodeId",
+                    "serviceId"
+                  ]
+                }
+              ]
+            },
             "Quote": {
               "checks": [
                 {
@@ -4866,6 +6279,24 @@
                 "amount": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "appliedPromoCodeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "appliedReferralCredit": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 12,
@@ -4907,6 +6338,24 @@
                     "value": "GHS"
                   },
                   "nullable": false
+                },
+                "discountAmount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "discountDescription": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "expiresAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -4976,6 +6425,15 @@
                     "plane": "storage"
                   }
                 },
+                "subtotalAmount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
                 "terms": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5033,6 +6491,26 @@
                 },
                 {
                   "index": {
+                    "name": "Quote_appliedPromoCodeId_idx_75b510dd"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "appliedPromoCodeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Quote"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PromoCode"
+                  }
+                },
+                {
+                  "index": {
                     "unique": [
                       "previousQuoteId"
                     ]
@@ -5055,6 +6533,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "appliedPromoCodeId"
+                  ],
+                  "name": "Quote_appliedPromoCodeId_idx_75b510dd",
+                  "prefix": "Quote_appliedPromoCodeId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "bookingId",
@@ -5113,6 +6599,194 @@
                 {
                   "columns": [
                     "previousQuoteId"
+                  ]
+                }
+              ]
+            },
+            "Referral": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('PENDING', 'QUALIFIED', 'REWARDED')",
+                  "name": "Referral_status_check_0884eef1",
+                  "prefix": "Referral_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "friendDiscountPercent": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "10.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "refereeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "referralCodeUsed": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "referrerId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "referrerRewardAmount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "20.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "rewardedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "rewardedBookingId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ReferralStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Referral_referrerId_idx_cac6d89f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "referrerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Referral"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "refereeId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "refereeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Referral"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "referralCodeUsed"
+                  ],
+                  "name": "Referral_referralCodeUsed_idx_c9ceb6b8",
+                  "prefix": "Referral_referralCodeUsed_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "referrerId"
+                  ],
+                  "name": "Referral_referrerId_idx_cac6d89f",
+                  "prefix": "Referral_referrerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "referrerId",
+                    "status"
+                  ],
+                  "name": "Referral_referrerId_status_idx_ef77a1e1",
+                  "prefix": "Referral_referrerId_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "refereeId"
                   ]
                 }
               ]
@@ -5361,6 +7035,111 @@
                 }
               ]
             },
+            "SavedAddress": {
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isDefault": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "label": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "landmark": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SavedAddress_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SavedAddress"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "SavedAddress_userId_idx_a489d58a",
+                  "prefix": "SavedAddress_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "isDefault"
+                  ],
+                  "name": "SavedAddress_userId_isDefault_idx_39eed20c",
+                  "prefix": "SavedAddress_userId_isDefault_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Service": {
               "checks": [
                 {
@@ -5545,6 +7324,29 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "referralCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "referralCreditBalance": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "referredById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5578,7 +7380,28 @@
                   }
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "User_referredById_idx_9cd6e9b3"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "referredById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -5586,6 +7409,14 @@
                   ],
                   "name": "User_accountStatus_idx_66d3289d",
                   "prefix": "User_accountStatus_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "referredById"
+                  ],
+                  "name": "User_referredById_idx_9cd6e9b3",
+                  "prefix": "User_referredById_idx",
                   "unique": false
                 },
                 {
@@ -5606,6 +7437,11 @@
                 {
                   "columns": [
                     "email"
+                  ]
+                },
+                {
+                  "columns": [
+                    "referralCode"
                   ]
                 }
               ]
@@ -5899,6 +7735,13 @@
                 "ARCHIVED"
               ]
             },
+            "DiscountType": {
+              "kind": "valueSet",
+              "values": [
+                "PERCENTAGE",
+                "FIXED_GHS"
+              ]
+            },
             "EmploymentType": {
               "kind": "valueSet",
               "values": [
@@ -5929,6 +7772,14 @@
                 "DECLINED",
                 "EXPIRED",
                 "WITHDRAWN"
+              ]
+            },
+            "ReferralStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "QUALIFIED",
+                "REWARDED"
               ]
             },
             "ReviewStatus": {
@@ -5988,10 +7839,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "91a1d406657db313d53386a6a78ca72ac85f9ced8cdf935cdc628bb973e92a9f"
+    "storageHash": "c56c77760fa0190fd9a28a2d7ecd68e10ba7221366b6a2d12009a58d8a31ed85"
   },
   "execution": {
-    "executionHash": "921e816cab6d14f1cd6e5e12cc2361f701d7248b8ea8730c1cc25e5d41bcea6f",
+    "executionHash": "72777170b2bd0e09c23578cd15a561c9d0ca7ff067c991c7bbedc2c36611eacb",
     "mutations": {
       "defaults": [
         {
@@ -6183,6 +8034,49 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "PromoCode",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PromoCode",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PromoCodeService",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "Quote",
             "field": "id",
             "namespace": "public"
@@ -6215,6 +8109,38 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "Referral",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Referral",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "Review",
             "field": "id",
             "namespace": "public"
@@ -6237,6 +8163,38 @@
           },
           "ref": {
             "entry": "Review",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "SavedAddress",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "SavedAddress",
             "field": "updatedAt",
             "namespace": "public"
           }

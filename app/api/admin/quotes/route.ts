@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { expireSentQuotes } from "@/lib/quotes";
+import { computeQuoteDiscounts } from "@/lib/promotions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ function calculateQuote(items: z.infer<typeof lineItemSchema>[]) {
   }
 
   return {
+    totalPesewas,
     amount: (totalPesewas / 100).toFixed(2),
     breakdown: lineItems.map((item) => ({
       description: item.description,
@@ -239,12 +241,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const discountSummary = await computeQuoteDiscounts({
+      bookingId: booking.id,
+      subtotalPesewas: calculated.totalPesewas,
+    });
+
     const quote = await db.quote.create({
       data: {
         quoteNumber: getQuoteNumber(),
         bookingId: booking.id,
         createdById: session.user.id,
-        amount: calculated.amount,
+        amount: discountSummary.finalAmount,
+        subtotalAmount: discountSummary.subtotalAmount,
+        discountAmount: discountSummary.discountAmount,
+        discountDescription: discountSummary.discountDescription,
+        appliedPromoCodeId: discountSummary.appliedPromoCodeId,
+        appliedReferralCredit: discountSummary.appliedReferralCredit,
         currency: "GHS",
         breakdown: calculated.breakdown,
         terms: terms || null,

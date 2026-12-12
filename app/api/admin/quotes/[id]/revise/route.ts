@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { computeQuoteDiscounts } from "@/lib/promotions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,6 +69,7 @@ function calculateTotal(items: z.infer<typeof lineItemSchema>[]) {
   }
 
   return {
+    totalPesewas,
     amount: (totalPesewas / 100).toFixed(2),
     breakdown: breakdown.map((item) => ({
       description: item.description,
@@ -198,6 +200,11 @@ export async function POST(request: Request, context: RouteContext) {
         }
       }
 
+      const discountSummary = await computeQuoteDiscounts({
+        bookingId: source.bookingId,
+        subtotalPesewas: calculated.totalPesewas,
+      });
+
       const revisedQuote = await tx.quote.create({
         data: {
           quoteNumber: getQuoteNumber(),
@@ -205,7 +212,12 @@ export async function POST(request: Request, context: RouteContext) {
           createdById: session.user.id,
           previousQuoteId: source.id,
           revision: source.revision + 1,
-          amount: calculated.amount,
+          amount: discountSummary.finalAmount,
+          subtotalAmount: discountSummary.subtotalAmount,
+          discountAmount: discountSummary.discountAmount,
+          discountDescription: discountSummary.discountDescription,
+          appliedPromoCodeId: discountSummary.appliedPromoCodeId,
+          appliedReferralCredit: discountSummary.appliedReferralCredit,
           currency: source.currency,
           breakdown: calculated.breakdown,
           terms: terms || null,

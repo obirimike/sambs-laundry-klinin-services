@@ -130,6 +130,17 @@ enum ApplicationStatus {
   WITHDRAWN
 }
 
+enum DiscountType {
+  PERCENTAGE
+  FIXED_GHS
+}
+
+enum ReferralStatus {
+  PENDING
+  QUALIFIED
+  REWARDED
+}
+
 model User {
   id             String        @id @default(uuid())
   name           String
@@ -139,6 +150,17 @@ model User {
   role           UserRole      @default(CUSTOMER)
   accountStatus  AccountStatus @default(ACTIVE)
   sessionVersion Int           @default(0)
+
+  referralCode          String?  @unique
+  referredById          String?
+  referralCreditBalance Decimal  @default(0) @db.Decimal(12, 2)
+
+  referredBy               User?                      @relation("UserReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referredUsers            User[]                     @relation("UserReferrals")
+  savedAddresses           SavedAddress[]
+  referralsMade            Referral[]                 @relation("ReferrerRelation")
+  referralRecord           Referral?                  @relation("RefereeRelation")
+  promosCreated            PromoCode[]                @relation("PromoCodesCreated")
 
   bookings                 Booking[]
   bookingsSupervised       Booking[]                  @relation("BookingSupervisor")
@@ -177,8 +199,9 @@ model Service {
   imageUrl    String?
   status      ServiceStatus   @default(ACTIVE)
 
-  bookings Booking[]
-  reviews  Review[]
+  bookings     Booking[]
+  reviews      Review[]
+  promoTargets PromoCodeService[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -223,10 +246,17 @@ model Booking {
   laundryItems        Json?
   laundryStageHistory Json?
 
+  promoCodeId             String?
+  promoCodeUsed           String?
+  discountLabel           String?
+  useReferralCredit       Boolean  @default(false)
+  referralCreditApplied   Decimal  @default(0) @db.Decimal(12, 2)
+
   customer        User                   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   service         Service                @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   supervisor      User?                  @relation("BookingSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
   finalApprovedBy User?                  @relation("BookingFinalApprovedBy", fields: [finalApprovedById], references: [id], onDelete: SetNull)
+  promoCode       PromoCode?             @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   quotes          Quote[]
   assignments     BookingAssignment[]
   submissions     AssignmentSubmission[]
@@ -249,6 +279,7 @@ model Booking {
   @@index([supervisionStatus])
   @@index([finalApprovedById])
   @@index([laundryStage])
+  @@index([promoCodeId])
 }
 
 model Notification {
@@ -291,10 +322,15 @@ model Quote {
   bookingId   String
   createdById String
 
-  amount    Decimal @db.Decimal(12, 2)
-  currency  String  @default("GHS")
-  breakdown Json?
-  terms     String? @db.Text
+  amount                Decimal  @db.Decimal(12, 2)
+  subtotalAmount        Decimal? @db.Decimal(12, 2)
+  discountAmount        Decimal  @default(0) @db.Decimal(12, 2)
+  discountDescription   String?
+  appliedPromoCodeId    String?
+  appliedReferralCredit Decimal  @default(0) @db.Decimal(12, 2)
+  currency              String   @default("GHS")
+  breakdown             Json?
+  terms                 String?  @db.Text
 
   status       QuoteStatus @default(DRAFT)
   expiresAt    DateTime?
@@ -302,8 +338,9 @@ model Quote {
   respondedAt  DateTime?
   responseNote String?     @db.Text
 
-  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  createdBy User    @relation("QuotesCreated", fields: [createdById], references: [id], onDelete: Restrict)
+  booking          Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  createdBy        User       @relation("QuotesCreated", fields: [createdById], references: [id], onDelete: Restrict)
+  appliedPromoCode PromoCode? @relation(fields: [appliedPromoCodeId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -572,11 +609,94 @@ model BookingPolicy {
   id                      String   @id @default("default")
   allowCustomerReschedule Boolean  @default(true)
   rescheduleCutoffHours   Int      @default(24)
-  allowCustomerCancel     Boolean  @default(true)
-  cancellationCutoffHours Int      @default(24)
-  updatedById             String?
-  updatedBy               User?    @relation("BookingPolicyUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
-  updatedAt               DateTime @updatedAt
+  allowCustomerCancel           Boolean  @default(true)
+  cancellationCutoffHours       Int      @default(24)
+  referralEnabled               Boolean  @default(true)
+  referralFriendDiscountPercent Int      @default(10)
+  referralRewardGhs             Decimal  @default(20) @db.Decimal(12, 2)
+  updatedById                   String?
+  updatedBy                     User?    @relation("BookingPolicyUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt                     DateTime @updatedAt
 
   @@index([updatedAt])
+}
+
+model SavedAddress {
+  id        String   @id @default(uuid())
+  userId    String
+  label     String
+  address   String   @db.Text
+  landmark  String?
+  isDefault Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isDefault])
+}
+
+model PromoCode {
+  id             String       @id @default(uuid())
+  code           String       @unique
+  description    String?
+  discountType   DiscountType @default(PERCENTAGE)
+  discountValue  Decimal      @db.Decimal(12, 2)
+  minOrderAmount Decimal?     @db.Decimal(12, 2)
+  maxUses        Int?
+  usedCount      Int          @default(0)
+  firstTimeOnly  Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  showAsBanner   Boolean      @default(false)
+  bannerTitle    String?
+  bannerText     String?      @db.Text
+  createdById    String?
+
+  createdBy User?              @relation("PromoCodesCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  services  PromoCodeService[]
+  bookings  Booking[]
+  quotes    Quote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+ 
+  @@index([isActive, showAsBanner])
+  @@index([expiresAt])
+}
+
+model PromoCodeService {
+  id          String @id @default(uuid())
+  promoCodeId String
+  serviceId   String
+
+  promoCode PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  service   Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([promoCodeId, serviceId])
+  @@index([serviceId])
+}
+
+model Referral {
+  id                    String         @id @default(uuid())
+  referrerId            String
+  refereeId             String         @unique
+  referralCodeUsed      String
+  status                ReferralStatus @default(PENDING)
+  friendDiscountPercent Decimal        @default(10) @db.Decimal(5, 2)
+  referrerRewardAmount  Decimal        @default(20) @db.Decimal(12, 2)
+  rewardedBookingId     String?
+  rewardedAt            DateTime?
+
+  referrer User @relation("ReferrerRelation", fields: [referrerId], references: [id], onDelete: Cascade)
+  referee  User @relation("RefereeRelation", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([referrerId, status])
+  @@index([referralCodeUsed])
 }

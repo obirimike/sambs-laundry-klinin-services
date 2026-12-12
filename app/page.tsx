@@ -14,6 +14,8 @@ import NavBar from "@/components/layout/NavBar";
 import dynamic from "next/dynamic";
 import Footer from "@/components/layout/Footer";
 import ServiceCard from "@/components/services/ServiceCard";
+import PromoBanner from "@/components/services/PromoBanner";
+import { getActiveServiceBanners } from "@/lib/promotions";
 
 const SignOutMessage = dynamic(
   () => import("@/components/auth/SignOutMessage")
@@ -28,7 +30,7 @@ export default async function HomePage({
 }: HomePageProps) {
     const { signedOut } = await searchParams;
 
-    const [services, reviewStats] = await Promise.all([
+    const [services, reviewStats, banners] = await Promise.all([
         db.service.findMany({
             where: { status: "ACTIVE" },
             orderBy: [{ category: "asc" }, { name: "asc" }],
@@ -40,6 +42,7 @@ export default async function HomePage({
             _avg: { rating: true },
             _count: { _all: true },
         }),
+        getActiveServiceBanners(),
     ]);
 
     const statsByServiceId = new Map(
@@ -54,11 +57,17 @@ export default async function HomePage({
 
     const servicesWithRatings = services.map((service) => {
         const stats = statsByServiceId.get(service.id);
+        const matchingBanner =
+            banners.find((b) => b.targetServices.some((ts) => ts.id === service.id)) ??
+            banners.find((b) => b.targetServices.length === 0) ??
+            null;
         return {
             ...service,
-           averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
-       reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
-
+            averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
+            reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
+            activePromo: matchingBanner
+                ? { code: matchingBanner.code, badge: matchingBanner.discountBadge }
+                : null,
         };
     });
 
@@ -179,7 +188,8 @@ export default async function HomePage({
                 </section>
 
                 <section className="bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
-                    <div className="mx-auto max-w-7xl">
+                    <div className="mx-auto max-w-7xl space-y-10">
+                        {banners.length > 0 && <PromoBanner banners={banners} />}
                         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                             <div>
                                 <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">

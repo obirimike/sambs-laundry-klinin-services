@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from "@/lib/api-response";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { sendBookingStatusEmail } from "@/lib/emails";
+import { grantReferralRewardOnCompletion } from "@/lib/promotions";
 
 const updateSchema = z
   .object({
@@ -195,6 +196,10 @@ export async function PATCH(request: Request, context: RouteContext) {
           after: { status: b.status, adminNotes: data.adminNotes ?? existing.adminNotes },
         },
       });
+
+      if (b.status === "COMPLETED") {
+        await grantReferralRewardOnCompletion(tx, id, guard.session.user.id);
+      }
 
       return b;
     });

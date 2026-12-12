@@ -19,6 +19,8 @@ import {
   getServiceHighlights,
 } from "@/lib/services-data";
 import PublishedReviews from "@/components/services/PublishedReviews";
+import PromoBanner from "@/components/services/PromoBanner";
+import { getActiveServiceBanners } from "@/lib/promotions";
 
 type ServicePageProps = {
   params: Promise<{ slug: string }>;
@@ -95,6 +97,9 @@ export default async function ServiceDetailPage({
     }
   }
 
+  const banners = await getActiveServiceBanners(service.id);
+  const primaryBanner = banners[0] ?? null;
+
   const catMeta = getCategoryMeta(service.category);
   const imageUrl = getServiceImageUrl(service.slug, service.category, service.imageUrl);
   const highlights = getServiceHighlights(service.slug, service.category);
@@ -133,7 +138,11 @@ export default async function ServiceDetailPage({
 
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
-                  href={`/book?service=${service.slug}`}
+                  href={
+                    primaryBanner
+                      ? `/book?service=${service.slug}&promo=${encodeURIComponent(primaryBanner.code)}`
+                      : `/book?service=${service.slug}`
+                  }
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-bold text-white transition hover:bg-blue-400"
                 >
                   <CalendarCheck size={18} /> Book this service
@@ -165,6 +174,15 @@ export default async function ServiceDetailPage({
 
       {/* Detail Content & Booking Sidebar */}
       <section className="px-4 py-14 sm:px-6 lg:px-8">
+        {banners.length > 0 && (
+          <div className="mx-auto mb-8 max-w-7xl">
+            <PromoBanner
+              banners={banners}
+              focusedServiceSlug={service.slug}
+              compact
+            />
+          </div>
+        )}
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_360px]">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-9 shadow-sm">
             <h2 className="text-2xl font-extrabold text-slate-900">

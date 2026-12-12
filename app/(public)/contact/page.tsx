@@ -61,8 +61,8 @@ const contactChannels = [
     description: "For formal quote requests, partnerships, and detailed queries.",
     items: [
       {
-        label: "info@sambsklinin.com",
-        href: "mailto:info@sambservices.com?subject=Inquiry%20via%20SAMB%27s%20Website",
+        label: "sambsklinin.com",
+        href: "mailto:sambservices.com?subject=Inquiry%20via%20SAMB%27s%20Website",
         note: "General Enquiries",
       },
       {
@@ -73,7 +73,7 @@ const contactChannels = [
     ],
     action: {
       label: "Email Us",
-      href: "mailto:info@sambservices.com?subject=Inquiry%20via%20SAMB%27s%20Website",
+      href: "mailto:sambservices.com?subject=Inquiry%20via%20SAMB%27s%20Website",
       icon: Mail,
       color: "bg-slate-900 hover:bg-slate-800 text-white",
     },

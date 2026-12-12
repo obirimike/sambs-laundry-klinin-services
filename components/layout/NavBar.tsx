@@ -1,11 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import { UserRound } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import SignOutButton from "@/components/auth/SignOutButton";
 import MobileNavigationMenu from "@/components/layout/MobileNavigationMenu";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import ProfileAvatar from "@/components/account/ProfileAvatar";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 const links = [
   { href: "/", label: "Home" },
@@ -23,11 +24,23 @@ export default async function NavBar() {
   const isStaff = user?.role === "STAFF";
   const isSupervisor = user?.role === "SUPERVISOR";
 
-  const unreadNotificationCount = user?.id
-    ? await db.notification
-        .count({ where: { userId: user.id, isRead: false } })
-        .catch(() => 0)
-    : 0;
+  const [unreadNotificationCount, userAvatar] = user?.id
+    ? await Promise.all([
+        db.notification
+          .count({ where: { userId: user.id, isRead: false } })
+          .catch(() => 0),
+        db.user
+          .findUnique({
+            where: { id: user.id },
+            select: {
+              avatarUrl: true,
+              avatarEmoji: true,
+              avatarBg: true,
+            },
+          })
+          .catch(() => null),
+      ])
+    : [0, null];
 
   const dashboardHref = isAdmin
     ? "/admin"
@@ -49,31 +62,12 @@ export default async function NavBar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-        <Link
+        <BrandLockup
           href="/"
-          className="flex min-w-0 items-center gap-3"
-          aria-label="SAMB's Laundry and Klinin Services homepage"
-        >
-          <span className="relative flex h-11 w-11 shrink-0 overflow-hidden rounded-full border border-blue-200 bg-blue-900 shadow-sm">
-            <Image
-              src="/images/logo/samb-logo.jpeg"
-              alt="SAMB's Laundry and Klinin Services logo"
-              fill
-              sizes="44px"
-              className="object-cover"
-              priority
-            />
-          </span>
-
-          <span className="min-w-0">
-            <span className="block text-base font-extrabold tracking-tight text-slate-900">
-              SAMB&apos;s
-            </span>
-            <span className="block text-[11px] font-medium text-slate-500 sm:text-xs">
-              Laundry &amp; Klinin Services
-            </span>
-          </span>
-        </Link>
+          size="md"
+          priority
+          className="flex min-w-0"
+        />
 
         <nav
           className="hidden items-center gap-7 md:flex"
@@ -97,9 +91,20 @@ export default async function NavBar() {
                 href={dashboardHref}
                 aria-label={dashboardLabel}
                 title={dashboardLabel}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
+                className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
               >
-                <UserRound size={18} />
+                {userAvatar?.avatarUrl || userAvatar?.avatarEmoji ? (
+                  <ProfileAvatar
+                    name={user?.name || dashboardLabel}
+                    avatarUrl={userAvatar.avatarUrl}
+                    avatarEmoji={userAvatar.avatarEmoji}
+                    avatarBg={userAvatar.avatarBg}
+                    size="md"
+                    roundedClass="rounded-xl"
+                  />
+                ) : (
+                  <UserRound size={18} />
+                )}
               </Link>
               <NotificationBell initialUnreadCount={unreadNotificationCount} />
               <SignOutButton iconOnly />
@@ -116,9 +121,20 @@ export default async function NavBar() {
                 href={dashboardHref}
                 aria-label={dashboardLabel}
                 title={dashboardLabel}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
+                className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
               >
-                <UserRound size={18} />
+                {userAvatar?.avatarUrl || userAvatar?.avatarEmoji ? (
+                  <ProfileAvatar
+                    name={user?.name || dashboardLabel}
+                    avatarUrl={userAvatar.avatarUrl}
+                    avatarEmoji={userAvatar.avatarEmoji}
+                    avatarBg={userAvatar.avatarBg}
+                    size="md"
+                    roundedClass="rounded-xl"
+                  />
+                ) : (
+                  <UserRound size={18} />
+                )}
               </Link>
               <NotificationBell initialUnreadCount={unreadNotificationCount} />
               {!isAdmin && <SignOutButton iconOnly />}
@@ -146,6 +162,8 @@ export default async function NavBar() {
           isSignedIn={isSignedIn}
           isStaff={isStaff}
           isAdmin={isAdmin}
+          userName={user?.name || dashboardLabel}
+          userAvatar={userAvatar}
           dashboardHref={dashboardHref}
           dashboardLabel={dashboardLabel}
           bookingHref={bookingHref}

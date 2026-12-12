@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import SupervisorNavigation from "@/components/supervisor/SupervisorNavigation";
 import { getSupervisorBadges } from "@/lib/supervisor-data";
 
@@ -28,12 +29,27 @@ export default async function SupervisorLayout({
     redirect("/account");
   }
 
-  const badges = await getSupervisorBadges(session.user.id);
+  const [badges, supervisorProfile] = await Promise.all([
+    getSupervisorBadges(session.user.id),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        avatarUrl: true,
+        avatarEmoji: true,
+        avatarBg: true,
+      },
+    }),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 lg:h-screen lg:flex-row lg:overflow-hidden">
       <SupervisorNavigation
         supervisorName={session.user.name || "Lead Supervisor"}
+        supervisorAvatar={{
+          avatarUrl: supervisorProfile?.avatarUrl ?? null,
+          avatarEmoji: supervisorProfile?.avatarEmoji ?? null,
+          avatarBg: supervisorProfile?.avatarBg ?? null,
+        }}
         badges={badges}
       />
       <div

@@ -9,6 +9,10 @@ import {
   getBookingDurationDays,
   parseUtcNoonDate,
 } from "@/lib/booking-schedule";
+import {
+  getReferralConfig,
+  validatePromoOrReferralCode,
+} from "@/lib/promotions";
 import { Prisma } from "@prisma/client";
 
 const MAX_BOOKING_DURATION_DAYS = 365;
@@ -29,6 +33,13 @@ const bookingSchema = z
     estimatedSize: z.string().trim().max(100).optional(),
     specialInstructions: z.string().trim().max(2000).optional(),
     serviceDetails: z.record(z.string(), z.unknown()).optional(),
+    promoCode: z.string().trim().max(60).optional(),
+    useReferralCredit: z.boolean().optional(),
+    saveAddress: z
+      .object({
+        label: z.string().trim().min(1).max(50),
+      })
+      .optional(),
   })
   .strict();
 
@@ -187,33 +198,131 @@ export async function POST(request: Request) {
       .toString("hex")
       .toUpperCase()}`;
 
-    const booking = await db.booking.create({
-      data: {
-        bookingNumber,
-        customerId: session.user.id,
+    let promoValidation: Awaited<ReturnType<typeof validatePromoOrReferralCode>> | null =
+      null;
+
+    if (input.promoCode) {
+      promoValidation = await validatePromoOrReferralCode({
+        rawCode: input.promoCode,
+        userId: session.user.id,
         serviceId: service.id,
-        preferredDate,
-        preferredEndDate,
-        preferredTime: input.preferredTime,
-        address: input.address,
-        propertyType: input.propertyType || null,
-        numberOfRooms: input.numberOfRooms ?? null,
-        estimatedSize: input.estimatedSize || null,
-        specialInstructions: input.specialInstructions || null,
-        serviceDetails: (input.serviceDetails as Prisma.JsonObject) ?? undefined,
-        status: "PENDING",
-        laundryStage:
-          service.category === "LAUNDRY" ? "AWAITING_PICKUP" : null,
-      },
-      select: {
-        id: true,
-        bookingNumber: true,
-        status: true,
-        preferredDate: true,
-        preferredEndDate: true,
-        preferredTime: true,
-        createdAt: true,
-      },
+      });
+
+      if (!promoValidation.valid) {
+        return NextResponse.json(
+          { message: promoValidation.message },
+          { status: 400 }
+        );
+      }
+    }
+
+    const referralConfig =
+      promoValidation?.valid && promoValidation.kind === "REFERRAL"
+        ? await getReferralConfig()
+        : null;
+
+    const booking = await db.$transaction(async (tx) => {
+      let resolvedPromoCodeId: string | null = null;
+      let resolvedPromoCodeUsed: string | null = null;
+      let resolvedDiscountLabel: string | null = null;
+
+      if (promoValidation?.valid) {
+        resolvedPromoCodeUsed = promoValidation.code;
+        resolvedDiscountLabel = promoValidation.discountLabel;
+
+        if (promoValidation.kind === "PROMO") {
+          const promoRow = await tx.promoCode.findUnique({
+            where: { id: promoValidation.promoCodeId },
+            select: { id: true, maxUses: true, usedCount: true },
+          });
+
+          if (
+            promoRow &&
+            promoRow.maxUses !== null &&
+            promoRow.usedCount >= promoRow.maxUses
+          ) {
+            throw new Error("PROMO_LIMIT_REACHED");
+          }
+
+          await tx.promoCode.update({
+            where: { id: promoValidation.promoCodeId },
+            data: { usedCount: { increment: 1 } },
+          });
+          resolvedPromoCodeId = promoValidation.promoCodeId;
+        } else if (promoValidation.kind === "REFERRAL" && referralConfig) {
+          const existingReferral = await tx.referral.findUnique({
+            where: { refereeId: session.user.id },
+          });
+          if (!existingReferral) {
+            await tx.referral.create({
+              data: {
+                referrerId: promoValidation.referrerId,
+                refereeId: session.user.id,
+                referralCodeUsed: promoValidation.code,
+                friendDiscountPercent:
+                  referralConfig.referralFriendDiscountPercent,
+                referrerRewardAmount: referralConfig.referralRewardGhs,
+                status: "PENDING",
+              },
+            });
+            await tx.user.update({
+              where: { id: session.user.id },
+              data: { referredById: promoValidation.referrerId },
+            });
+          }
+        }
+      }
+
+      if (input.saveAddress) {
+        const count = await tx.savedAddress.count({
+          where: { userId: session.user.id },
+        });
+        if (count < 12) {
+          await tx.savedAddress.create({
+            data: {
+              userId: session.user.id,
+              label: input.saveAddress.label,
+              address: input.address,
+              isDefault: count === 0,
+            },
+          });
+        }
+      }
+
+      return tx.booking.create({
+        data: {
+          bookingNumber,
+          customerId: session.user.id,
+          serviceId: service.id,
+          preferredDate,
+          preferredEndDate,
+          preferredTime: input.preferredTime,
+          address: input.address,
+          propertyType: input.propertyType || null,
+          numberOfRooms: input.numberOfRooms ?? null,
+          estimatedSize: input.estimatedSize || null,
+          specialInstructions: input.specialInstructions || null,
+          serviceDetails: (input.serviceDetails as Prisma.JsonObject) ?? undefined,
+          status: "PENDING",
+          laundryStage:
+            service.category === "LAUNDRY" ? "AWAITING_PICKUP" : null,
+          promoCodeId: resolvedPromoCodeId,
+          promoCodeUsed: resolvedPromoCodeUsed,
+          discountLabel: resolvedDiscountLabel,
+          useReferralCredit: Boolean(input.useReferralCredit),
+        },
+        select: {
+          id: true,
+          bookingNumber: true,
+          status: true,
+          preferredDate: true,
+          preferredEndDate: true,
+          preferredTime: true,
+          promoCodeUsed: true,
+          discountLabel: true,
+          createdAt: true,
+        },
+      });
     });
 
     return NextResponse.json(
@@ -224,6 +333,12 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof Error && error.message === "PROMO_LIMIT_REACHED") {
+      return NextResponse.json(
+        { message: "This promo code has reached its redemption limit." },
+        { status: 400 }
+      );
+    }
     console.error("Create booking error:", error);
 
     return NextResponse.json(

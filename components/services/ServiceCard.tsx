@@ -85,7 +85,7 @@ export default function ServiceCard({
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           onError={() => setImgSrc(catInfo.fallback)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80" />
+        <div className="absolute inset-0 bg-slate-950/40" />
 
         {/* Category Pill Tag */}
         <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-slate-800 shadow-sm backdrop-blur-md">
@@ -93,11 +93,17 @@ export default function ServiceCard({
           <span>{catInfo.label}</span>
         </div>
 
-        {/* Optional Featured / Instant badge */}
-        {featured && (
-          <div className="absolute top-3.5 right-3.5 rounded-full bg-[#031c43] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow">
-            Popular
+        {/* Optional Promo or Featured badge */}
+        {service.activePromo ? (
+          <div className="absolute top-3.5 right-3.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-black text-slate-950 shadow">
+            {service.activePromo.badge} · {service.activePromo.code}
           </div>
+        ) : (
+          featured && (
+            <div className="absolute top-3.5 right-3.5 rounded-full bg-[#031c43] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow">
+              Popular
+            </div>
+          )
         )}
 
         {/* Title overlay on bottom of image for clear visual punch */}
@@ -173,7 +179,11 @@ export default function ServiceCard({
           </Link>
 
           <Link
-            href={`/book?service=${service.id}`}
+            href={
+              service.activePromo
+                ? `/book?service=${service.id}&promo=${encodeURIComponent(service.activePromo.code)}`
+                : `/book?service=${service.id}`
+            }
             className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-xl bg-[#031c43] px-2 py-2.5 text-center text-sm font-bold text-white shadow-sm transition hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <CalendarCheck size={16} aria-hidden="true" />

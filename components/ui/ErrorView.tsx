@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import BrandLockup from "@/components/layout/BrandLockup";
 import {
   ShieldAlert,
   AlertTriangle,
@@ -72,24 +72,8 @@ export default function ErrorView({
     <main className="flex min-h-[80vh] flex-col items-center justify-center bg-[#050505] px-4 py-16 sm:px-6 lg:px-8 text-center">
       <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-[#bedfed] p-8 shadow-xl sm:p-10">
         {/* Brand Header */}
-        <div className="mb-6 flex items-center justify-center gap-3">
-          <span className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-slate-200 bg-blue-900 shadow-sm">
-            <Image
-              src="/images/logo/samb-logo.jpeg"
-              alt="SAMB's Logo"
-              fill
-              sizes="40px"
-              className="object-cover"
-            />
-          </span>
-          <div className="text-left">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-900">
-              SAMB&apos;s
-            </p>
-            <p className="text-[10px] font-medium text-slate-500">
-              Laundry &amp; Cleaning Services
-            </p>
-          </div>
+        <div className="mb-6 flex justify-center">
+          <BrandLockup size="sm" />
         </div>
 
         {/* Status Code & Icon */}

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import ServiceGrid from "@/components/services/ServiceGrid";
+import PromoBanner from "@/components/services/PromoBanner";
+import { getActiveServiceBanners } from "@/lib/promotions";
 
 export const metadata = {
   title: "Services | SAMB's Cleaning, Laundry, Domestic Support & Pest Control",
@@ -10,7 +12,7 @@ export const metadata = {
 };
 
 export default async function ServicesPage() {
-  const [services, reviewStats] = await Promise.all([
+  const [services, reviewStats, banners] = await Promise.all([
     db.service.findMany({
       where: { status: "ACTIVE" },
       orderBy: [{ category: "asc" }, { name: "asc" }],
@@ -28,6 +30,8 @@ export default async function ServicesPage() {
         _all: true,
       },
     }),
+
+    getActiveServiceBanners(),
   ]);
 
   const statsByServiceId = new Map(
@@ -42,12 +46,18 @@ export default async function ServicesPage() {
 
   const servicesWithRatings = services.map((service) => {
     const stats = statsByServiceId.get(service.id);
+    const matchingBanner =
+      banners.find((b) => b.targetServices.some((ts) => ts.id === service.id)) ??
+      banners.find((b) => b.targetServices.length === 0) ??
+      null;
 
     return {
       ...service,
-     averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
-     reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
-
+      averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
+      reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
+      activePromo: matchingBanner
+        ? { code: matchingBanner.code, badge: matchingBanner.discountBadge }
+        : null,
     };
   });
 
@@ -71,7 +81,8 @@ export default async function ServicesPage() {
       </section>
 
       {/* Services Grid with Interactive Tabs */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+        {banners.length > 0 && <PromoBanner banners={banners} />}
         <ServiceGrid services={servicesWithRatings} enableFilterTabs={true} />
 
         {/* Custom Help Box */}

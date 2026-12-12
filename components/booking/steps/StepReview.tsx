@@ -9,7 +9,8 @@ import {
   PestControlDetails,
   getCleaningPackageKind,
 } from "@/lib/booking-types";
-import { Calendar, MapPin, LoaderCircle, Send, ArrowLeft } from "lucide-react";
+import { Calendar, MapPin, LoaderCircle, Send, ArrowLeft, Tag, Wallet } from "lucide-react";
+import type { AppliedPromoSummary } from "./StepScheduleLocation";
 import {
   formatBookingDateRange,
   getBookingDurationDays,
@@ -26,6 +27,9 @@ interface StepReviewProps {
   preferredTime: string;
   address: string;
   specialInstructions: string;
+  appliedPromo?: AppliedPromoSummary | null;
+  useReferralCredit?: boolean;
+  referralCreditBalance?: number;
   isSubmitting: boolean;
   onBack: () => void;
   onSubmit: () => void;
@@ -43,6 +47,9 @@ export default function StepReview({
   preferredTime,
   address,
   specialInstructions,
+  appliedPromo,
+  useReferralCredit,
+  referralCreditBalance = 0,
   isSubmitting,
   onBack,
   onSubmit,
@@ -462,6 +469,28 @@ export default function StepReview({
                   <p className="mt-1 text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-lg whitespace-pre-wrap">
                     {specialInstructions}
                   </p>
+                </div>
+              )}
+
+              {(appliedPromo || (useReferralCredit && referralCreditBalance > 0)) && (
+                <div className="border-t border-slate-100 pt-3 space-y-2">
+                  <p className="text-xs font-semibold text-slate-500">Applied Discounts &amp; Credits:</p>
+                  {appliedPromo && (
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
+                      <Tag size={14} />
+                      <span>
+                        {appliedPromo.code} ({appliedPromo.discountLabel})
+                      </span>
+                    </div>
+                  )}
+                  {useReferralCredit && referralCreditBalance > 0 && (
+                    <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900">
+                      <Wallet size={14} />
+                      <span>
+                        Using available referral credit (GHS {referralCreditBalance.toFixed(2)})
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -11,9 +11,12 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import NavBar from "@/components/layout/NavBar";
+import BrandLockup from "@/components/layout/BrandLockup";
 import dynamic from "next/dynamic";
 import Footer from "@/components/layout/Footer";
 import ServiceCard from "@/components/services/ServiceCard";
+import PromoBanner from "@/components/services/PromoBanner";
+import { getActiveServiceBanners } from "@/lib/promotions";
 
 const SignOutMessage = dynamic(
   () => import("@/components/auth/SignOutMessage")
@@ -28,7 +31,7 @@ export default async function HomePage({
 }: HomePageProps) {
     const { signedOut } = await searchParams;
 
-    const [services, reviewStats] = await Promise.all([
+    const [services, reviewStats, banners] = await Promise.all([
         db.service.findMany({
             where: { status: "ACTIVE" },
             orderBy: [{ category: "asc" }, { name: "asc" }],
@@ -40,6 +43,7 @@ export default async function HomePage({
             _avg: { rating: true },
             _count: { _all: true },
         }),
+        getActiveServiceBanners(),
     ]);
 
     const statsByServiceId = new Map(
@@ -54,11 +58,17 @@ export default async function HomePage({
 
     const servicesWithRatings = services.map((service) => {
         const stats = statsByServiceId.get(service.id);
+        const matchingBanner =
+            banners.find((b) => b.targetServices.some((ts) => ts.id === service.id)) ??
+            banners.find((b) => b.targetServices.length === 0) ??
+            null;
         return {
             ...service,
-           averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
-       reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
-
+            averageRating: (stats as { averageRating?: number | null })?.averageRating ?? null,
+            reviewCount: (stats as { reviewCount?: number | null })?.reviewCount ?? 0,
+            activePromo: matchingBanner
+                ? { code: matchingBanner.code, badge: matchingBanner.discountBadge }
+                : null,
         };
     });
 
@@ -72,8 +82,6 @@ export default async function HomePage({
 
                 <section className="relative overflow-hidden bg-slate-950 text-white">
                     <div className="absolute inset-0 bg-[#031c43]" />
-                    <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#031c43]/20 blur-3xl" />
-                    <div className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-[#031c43]/20 blur-3xl" />
 
                     <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:px-8 lg:py-32">
                         <div>
@@ -179,7 +187,8 @@ export default async function HomePage({
                 </section>
 
                 <section className="bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
-                    <div className="mx-auto max-w-7xl">
+                    <div className="mx-auto max-w-7xl space-y-10">
+                        {banners.length > 0 && <PromoBanner banners={banners} />}
                         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                             <div>
                                 <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">
@@ -211,17 +220,8 @@ export default async function HomePage({
 
                 <section id="about" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
                     <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-                        <div className="rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-100 p-8 sm:p-12">
-                            <div className="relative h-16 w-16 overflow-hidden rounded-2xl border-2 border-white bg-blue-900 shadow-md">
-                                <Image
-                                    src="/images/logo/samb-logo.jpeg"
-                                    alt="SAMB's Logo"
-                                    fill
-                                    loading="lazy"
-                                    sizes="64px"
-                                    className="object-cover"
-                                />
-                            </div>
+                        <div className="rounded-3xl bg-blue-50 p-8 sm:p-12">
+                            <BrandLockup size="md" />
                             <p className="mt-8 text-sm font-bold uppercase tracking-wider text-blue-700">
                                 The SAMB&apos;s approach
                             </p>

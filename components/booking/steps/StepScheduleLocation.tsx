@@ -1,13 +1,40 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, CalendarRange, MapPin, ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  Calendar,
+  CalendarRange,
+  MapPin,
+  ArrowLeft,
+  ArrowRight,
+  Home,
+  Briefcase,
+  Tag,
+  CheckCircle2,
+  LoaderCircle,
+  Wallet,
+  X,
+} from "lucide-react";
 import { ServiceCategory } from "@/types/service";
 import {
   addDaysToDateString,
   formatBookingDateRange,
   getBookingDurationDays,
 } from "@/lib/booking-schedule";
+
+export type SavedAddressOption = {
+  id: string;
+  label: string;
+  address: string;
+  landmark: string | null;
+  isDefault: boolean;
+};
+
+export type AppliedPromoSummary = {
+  code: string;
+  discountLabel: string;
+  description: string | null;
+};
 
 type DurationPreset = "single" | "2_days" | "3_days" | "1_week" | "custom";
 
@@ -30,11 +57,26 @@ interface StepScheduleLocationProps {
   preferredTime: string;
   address: string;
   specialInstructions: string;
+  savedAddresses: SavedAddressOption[];
+  saveNewAddress: boolean;
+  newAddressLabel: string;
+  promoInput: string;
+  appliedPromo: AppliedPromoSummary | null;
+  promoError: string;
+  promoValidating: boolean;
+  referralCreditBalance: number;
+  useReferralCredit: boolean;
   onChangeDate: (val: string) => void;
   onChangeEndDate: (val: string) => void;
   onChangeTime: (val: string) => void;
   onChangeAddress: (val: string) => void;
   onChangeSpecialInstructions: (val: string) => void;
+  onChangeSaveNewAddress: (val: boolean) => void;
+  onChangeNewAddressLabel: (val: string) => void;
+  onChangePromoInput: (val: string) => void;
+  onApplyPromo: () => void;
+  onRemovePromo: () => void;
+  onChangeUseReferralCredit: (val: boolean) => void;
   onNext: () => void;
   onBack: () => void;
   minimumDate: string;
@@ -56,11 +98,26 @@ export default function StepScheduleLocation({
   preferredTime,
   address,
   specialInstructions,
+  savedAddresses,
+  saveNewAddress,
+  newAddressLabel,
+  promoInput,
+  appliedPromo,
+  promoError,
+  promoValidating,
+  referralCreditBalance,
+  useReferralCredit,
   onChangeDate,
   onChangeEndDate,
   onChangeTime,
   onChangeAddress,
   onChangeSpecialInstructions,
+  onChangeSaveNewAddress,
+  onChangeNewAddressLabel,
+  onChangePromoInput,
+  onApplyPromo,
+  onRemovePromo,
+  onChangeUseReferralCredit,
   onNext,
   onBack,
   minimumDate,
@@ -293,6 +350,49 @@ export default function StepScheduleLocation({
           <span>Service Address &amp; Directions</span>
         </div>
 
+        {savedAddresses.length > 0 && (
+          <div className="space-y-2">
+            <span className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Your Saved Addresses
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {savedAddresses.map((saved) => {
+                const formatted = saved.landmark
+                  ? `${saved.address} (${saved.landmark})`
+                  : saved.address;
+                const isSelected =
+                  address.trim() === saved.address.trim() ||
+                  address.trim() === formatted.trim();
+                const lower = saved.label.toLowerCase();
+                const Icon = lower.includes("home")
+                  ? Home
+                  : lower.includes("office") || lower.includes("work")
+                    ? Briefcase
+                    : MapPin;
+
+                return (
+                  <button
+                    key={saved.id}
+                    type="button"
+                    onClick={() => {
+                      onChangeAddress(formatted);
+                      onChangeSaveNewAddress(false);
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-left text-xs font-bold transition ${
+                      isSelected
+                        ? "border-[#031c43] bg-[#031c43] text-white shadow-xs"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 hover:bg-blue-50/50"
+                    }`}
+                  >
+                    <Icon size={14} className="shrink-0" />
+                    <span>{saved.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="w-full min-w-0">
           <label
             htmlFor="address"
@@ -316,6 +416,56 @@ export default function StepScheduleLocation({
           </p>
         </div>
 
+        {address.trim().length >= 5 &&
+          !savedAddresses.some((saved) => {
+            const formatted = saved.landmark
+              ? `${saved.address} (${saved.landmark})`
+              : saved.address;
+            return (
+              address.trim() === saved.address.trim() ||
+              address.trim() === formatted.trim()
+            );
+          }) && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={saveNewAddress}
+                  onChange={(e) => onChangeSaveNewAddress(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-[#031c43]"
+                />
+                <span>Save this address to my profile for future bookings</span>
+              </label>
+
+              {saveNewAddress && (
+                <div className="flex flex-wrap items-center gap-2 pl-6">
+                  {["Home", "Office", "Apartment"].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => onChangeNewAddressLabel(preset)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                        newAddressLabel === preset
+                          ? "border-[#031c43] bg-[#031c43] text-white"
+                          : "border-slate-300 bg-white text-slate-700"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                  <input
+                    type="text"
+                    maxLength={50}
+                    value={newAddressLabel}
+                    onChange={(e) => onChangeNewAddressLabel(e.target.value)}
+                    placeholder="Custom label"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
         <div className="w-full min-w-0">
           <label
             htmlFor="specialInstructions"
@@ -333,6 +483,82 @@ export default function StepScheduleLocation({
             className="mt-2 block w-full max-w-full min-w-0 box-border rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 sm:px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
           />
         </div>
+      </div>
+
+      {/* Promo Code & Referral Credit */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
+          <Tag size={18} className="text-blue-700 shrink-0" />
+          <span>Promo Code &amp; Referral Credits</span>
+        </div>
+
+        {appliedPromo ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-700" />
+              <div>
+                <p className="text-sm font-bold text-emerald-950">
+                  {appliedPromo.code} applied ({appliedPromo.discountLabel})
+                </p>
+                {appliedPromo.description && (
+                  <p className="text-xs text-emerald-800">{appliedPromo.description}</p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onRemovePromo}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+            >
+              <X size={13} /> Remove
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                maxLength={60}
+                value={promoInput}
+                onChange={(e) => onChangePromoInput(e.target.value.toUpperCase())}
+                placeholder="Enter promo code or friend's referral code"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 font-mono text-sm uppercase text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                disabled={promoValidating || !promoInput.trim()}
+                onClick={onApplyPromo}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+              >
+                {promoValidating && <LoaderCircle size={14} className="animate-spin" />}
+                Apply Code
+              </button>
+            </div>
+            {promoError && (
+              <p className="text-xs font-semibold text-rose-600">{promoError}</p>
+            )}
+          </div>
+        )}
+
+        {referralCreditBalance > 0 && (
+          <label className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={useReferralCredit}
+              onChange={(e) => onChangeUseReferralCredit(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#031c43]"
+            />
+            <div className="text-xs">
+              <p className="flex items-center gap-1.5 font-bold text-blue-950">
+                <Wallet size={14} className="text-blue-700" />
+                Use my available referral credit (GHS {referralCreditBalance.toFixed(2)})
+              </p>
+              <p className="mt-0.5 text-blue-800">
+                Your credit will be automatically deducted from your price quotation.
+              </p>
+            </div>
+          </label>
+        )}
       </div>
 
       {/* Action buttons */}

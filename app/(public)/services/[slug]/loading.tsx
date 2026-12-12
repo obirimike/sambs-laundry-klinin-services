@@ -5,7 +5,7 @@ export default function ServiceDetailLoading() {
     <main className="min-h-screen bg-slate-50">
       {/* Hero Skeleton */}
       <section className="relative overflow-hidden bg-slate-950 px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-950/80 via-slate-950 to-slate-950" />
+        <div className="absolute inset-0 bg-slate-950/75" />
         <div className="relative mx-auto max-w-7xl">
           {/* Breadcrumb */}
           <Skeleton className="h-5 w-28 rounded" variant="glass" />

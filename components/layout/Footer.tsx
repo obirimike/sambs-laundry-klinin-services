@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 
 export default function Footer() {
@@ -9,19 +9,7 @@ export default function Footer() {
     <footer className="bg-slate-950 text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
-          <Link href="/" className="inline-flex items-center gap-3 text-white">
-            <span className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/20 bg-blue-950">
-              <Image
-                src="/images/logo/samb-logo.jpeg"
-                alt="SAMB's Services Logo"
-                fill
-                loading="lazy"
-                sizes="40px"
-                className="object-cover"
-              />
-            </span>
-            <span className="font-bold tracking-tight">SAMB&apos;s Laundry &amp; Klinin Services</span>
-          </Link>
+          <BrandLockup href="/" size="sm" tone="dark" />
           <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">
             Professional cleaning solutions with expanding laundry services.
             Helping homes and workplaces feel cleaner, fresher, and more comfortable.
@@ -65,8 +53,8 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <a href="mailto:info@sambservices.com" className="hover:text-white transition">
-                info@sambsklinin.com
+              <a href="mailto:sambservices.com" className="hover:text-white transition">
+                sambsklinin.com
               </a>
             </li>
             <li className="pt-2 text-xs text-slate-500">

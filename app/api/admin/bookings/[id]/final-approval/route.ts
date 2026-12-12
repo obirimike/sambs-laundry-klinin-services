@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from "@/lib/api-response";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { sendBookingStatusEmail } from "@/lib/emails";
+import { grantReferralRewardOnCompletion } from "@/lib/promotions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -156,6 +157,12 @@ export async function POST(request: Request, context: RouteContext) {
             type: "BOOKING_UPDATE",
           },
         });
+
+        await grantReferralRewardOnCompletion(
+          tx,
+          bookingId,
+          guard.session.user.id
+        );
 
         return b;
       }

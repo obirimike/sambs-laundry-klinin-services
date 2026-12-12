@@ -25,6 +25,8 @@ import CoworkersBadgeButton, {
 import SignOutButton from "@/components/auth/SignOutButton";
 import FeedbackModal from "@/components/ui/FeedbackModal";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import ProfileAvatar from "@/components/account/ProfileAvatar";
+import BrandLockup from "@/components/layout/BrandLockup";
 import {
   formatAssignmentStatus,
   formatBookingStatus,
@@ -83,6 +85,11 @@ export type StaffAssignmentItem = {
 
 type Props = {
   staffName: string;
+  staffAvatar?: {
+    avatarUrl: string | null;
+    avatarEmoji: string | null;
+    avatarBg: string | null;
+  };
   unreadNotifications: number;
   assignments: StaffAssignmentItem[];
 };
@@ -105,6 +112,7 @@ function formatDateTime(value: string) {
 
 export default function StaffWorkspaceClient({
   staffName,
+  staffAvatar,
   unreadNotifications,
   assignments,
 }: Props) {
@@ -341,27 +349,34 @@ export default function StaffWorkspaceClient({
     <div className="min-h-screen bg-slate-50">
       {/* Staff Workspace Header Bar */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#031c43] text-sm font-bold text-white">
-              S
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">
-                SAMB&apos;s Field Staff
-              </p>
-              <p className="truncate text-xs text-slate-500">{staffName}</p>
-            </div>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+          <div className="min-w-0 flex-1">
+            <BrandLockup
+              href="/staff"
+              size="xs"
+              contextLabel="Field Staff"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <Link
-              href="/account/profile"
+              href="/staff/profile"
               aria-label="Profile"
               title="Profile"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#031c43]"
+              className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#031c43]"
             >
-              <UserRound size={16} />
+              {staffAvatar?.avatarUrl || staffAvatar?.avatarEmoji ? (
+                <ProfileAvatar
+                  name={staffName}
+                  avatarUrl={staffAvatar.avatarUrl}
+                  avatarEmoji={staffAvatar.avatarEmoji}
+                  avatarBg={staffAvatar.avatarBg}
+                  size="sm"
+                  roundedClass="rounded-xl"
+                />
+              ) : (
+                <UserRound size={16} />
+              )}
             </Link>
 
             <NotificationBell

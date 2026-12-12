@@ -36,8 +36,6 @@ export default function RootLoading() {
         {/* Hero Section Skeleton matching brand colors & proportions */}
         <section className="relative overflow-hidden bg-slate-950 text-white">
           <div className="absolute inset-0 bg-[#031c43]" />
-          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#031c43]/20 blur-3xl" />
-          <div className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-[#031c43]/20 blur-3xl" />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:px-8 lg:py-32">
             <div>
@@ -147,7 +145,7 @@ export default function RootLoading() {
         {/* About Section Skeleton */}
         <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-            <div className="rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-100 p-8 sm:p-12 space-y-4">
+            <div className="rounded-3xl bg-blue-50 p-8 sm:p-12 space-y-4">
               <Skeleton className="h-16 w-16 rounded-2xl" />
               <Skeleton className="h-4 w-36 rounded" />
               <Skeleton className="h-8 w-4/5 rounded-lg" />

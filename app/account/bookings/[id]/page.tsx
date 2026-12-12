@@ -342,7 +342,7 @@ export default async function BookingDetailsPage({
                 <div className="mt-5 space-y-4">
                   {/* Lead Supervisor Card */}
                   {booking.supervisor && (
-                    <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-white p-5 shadow-2xs">
+                    <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5 shadow-2xs">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex items-start gap-3.5">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs font-bold text-base">

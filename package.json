@@ -14,6 +14,8 @@
     "postinstall": "prisma7 generate --config ./prisma7.config.ts && prisma contract emit"
   },
   "dependencies": {
+    "@dicebear/avataaars": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/orm-postgres": "^8.0.0-rc.23",
     "@sentry/node": "^11.8.0",

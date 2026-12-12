@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ServiceCategory } from "@/types/service";
 import FeedbackModal from "@/components/ui/FeedbackModal";
 import StepIndicator, { StepId } from "./steps/StepIndicator";
 import StepServiceSelect, { ServiceOption } from "./steps/StepServiceSelect";
 import StepServiceDetails from "./steps/StepServiceDetails";
-import StepScheduleLocation from "./steps/StepScheduleLocation";
+import StepScheduleLocation, {
+  AppliedPromoSummary,
+  SavedAddressOption,
+} from "./steps/StepScheduleLocation";
 import StepReview from "./steps/StepReview";
 import {
   LaundryDetails,
@@ -35,12 +38,18 @@ type BookingFormProps = {
   services: ServiceOption[];
   initialServiceId?: string;
   repeatData?: RepeatBookingData;
+  savedAddresses?: SavedAddressOption[];
+  referralCreditBalance?: number;
+  initialPromoCode?: string;
 };
 
 export default function BookingForm({
   services,
   initialServiceId = "",
   repeatData,
+  savedAddresses = [],
+  referralCreditBalance = 0,
+  initialPromoCode = "",
 }: BookingFormProps) {
   const router = useRouter();
 
@@ -107,13 +116,31 @@ export default function BookingForm({
   }));
 
   // Schedule & Location
+  const defaultSavedAddress = savedAddresses.find((a) => a.isDefault);
+  const formattedDefaultAddress = defaultSavedAddress
+    ? defaultSavedAddress.landmark
+      ? `${defaultSavedAddress.address} (${defaultSavedAddress.landmark})`
+      : defaultSavedAddress.address
+    : "";
+
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredEndDate, setPreferredEndDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
-  const [address, setAddress] = useState(() => repeatData?.address || "");
+  const [address, setAddress] = useState(
+    () => repeatData?.address || formattedDefaultAddress
+  );
   const [specialInstructions, setSpecialInstructions] = useState(
     () => repeatData?.specialInstructions || ""
   );
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
+  const [newAddressLabel, setNewAddressLabel] = useState("Home");
+
+  // Promo & Referral credit state
+  const [promoInput, setPromoInput] = useState(initialPromoCode);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromoSummary | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const [promoValidating, setPromoValidating] = useState(false);
+  const [useReferralCredit, setUseReferralCredit] = useState(false);
 
   // Submission feedback
   const [error, setError] = useState("");
@@ -122,6 +149,74 @@ export default function BookingForm({
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const selectedService = services.find((s) => s.id === selectedServiceId);
+
+  const validatePromoCode = async (codeToValidate: string, targetServiceId?: string) => {
+    const clean = codeToValidate.trim().toUpperCase();
+    if (!clean) {
+      setPromoError("Please enter a promo or referral code.");
+      return;
+    }
+    setPromoValidating(true);
+    setPromoError("");
+    try {
+      const res = await fetch("/api/promotions/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: clean,
+          serviceId: targetServiceId || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAppliedPromo(null);
+        setPromoError(data.message || "Unable to apply this code.");
+        return;
+      }
+      setAppliedPromo({
+        code: data.promo.code,
+        discountLabel: data.promo.discountLabel,
+        description: data.promo.description || null,
+      });
+      setPromoInput(data.promo.code);
+    } catch {
+      setPromoError("Connection error validating promo code.");
+    } finally {
+      setPromoValidating(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!initialPromoCode || !selectedServiceId) return;
+    let cancelled = false;
+    fetch("/api/promotions/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: initialPromoCode.trim().toUpperCase(),
+        serviceId: selectedServiceId,
+      }),
+    })
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        if (ok && data.promo) {
+          setAppliedPromo({
+            code: data.promo.code,
+            discountLabel: data.promo.discountLabel,
+            description: data.promo.description || null,
+          });
+        } else if (data?.message) {
+          setPromoError(data.message);
+        }
+      })
+      .catch(() => {
+        // Ignore background prefetch error
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialPromoCode, selectedServiceId]);
 
   const today = new Date();
   const minimumDate = [
@@ -261,6 +356,11 @@ export default function BookingForm({
           estimatedSize: topSize,
           specialInstructions: specialInstructions || undefined,
           serviceDetails: categoryDetails,
+          promoCode: appliedPromo?.code,
+          useReferralCredit: referralCreditBalance > 0 ? useReferralCredit : false,
+          saveAddress: saveNewAddress
+            ? { label: newAddressLabel.trim() || "Saved Address" }
+            : undefined,
         }),
       });
 
@@ -368,11 +468,30 @@ export default function BookingForm({
           preferredTime={preferredTime}
           address={address}
           specialInstructions={specialInstructions}
+          savedAddresses={savedAddresses}
+          saveNewAddress={saveNewAddress}
+          newAddressLabel={newAddressLabel}
+          promoInput={promoInput}
+          appliedPromo={appliedPromo}
+          promoError={promoError}
+          promoValidating={promoValidating}
+          referralCreditBalance={referralCreditBalance}
+          useReferralCredit={useReferralCredit}
           onChangeDate={setPreferredDate}
           onChangeEndDate={setPreferredEndDate}
           onChangeTime={setPreferredTime}
           onChangeAddress={setAddress}
           onChangeSpecialInstructions={setSpecialInstructions}
+          onChangeSaveNewAddress={setSaveNewAddress}
+          onChangeNewAddressLabel={setNewAddressLabel}
+          onChangePromoInput={setPromoInput}
+          onApplyPromo={() => validatePromoCode(promoInput, selectedService?.id)}
+          onRemovePromo={() => {
+            setAppliedPromo(null);
+            setPromoInput("");
+            setPromoError("");
+          }}
+          onChangeUseReferralCredit={setUseReferralCredit}
           onNext={() => setCurrentStep(4)}
           onBack={() => setCurrentStep(2)}
           minimumDate={minimumDate}
@@ -392,6 +511,9 @@ export default function BookingForm({
           preferredTime={preferredTime}
           address={address}
           specialInstructions={specialInstructions}
+          appliedPromo={appliedPromo}
+          useReferralCredit={useReferralCredit}
+          referralCreditBalance={referralCreditBalance}
           isSubmitting={isSubmitting}
           onBack={() => setCurrentStep(3)}
           onSubmit={handleSubmitBooking}

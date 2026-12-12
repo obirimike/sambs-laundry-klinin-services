@@ -161,7 +161,7 @@ export default async function CareersPage() {
         <CareersExplorer vacancies={serializedVacancies} />
 
         {/* General Application Call-to-action Banner */}
-        <div className="mt-16 rounded-3xl border border-blue-200 bg-gradient-to-r from-blue-900 to-[#031c43] p-8 text-white shadow-xl sm:p-12">
+        <div className="mt-16 rounded-3xl border border-blue-200 bg-[#031c43] p-8 text-white shadow-xl sm:p-12">
           <div className="max-w-2xl">
             <span className="rounded-full bg-blue-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-200">
               Don&apos;t see your role?

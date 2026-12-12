@@ -15,7 +15,7 @@ export default async function StaffDashboardPage() {
   if (session.user.role === "SUPERVISOR") redirect("/supervisor");
   if (session.user.role !== "STAFF") redirect("/account");
 
-  const [assignments, unreadNotifications] = await Promise.all([
+  const [assignments, unreadNotifications, staffUser] = await Promise.all([
     db.bookingAssignment.findMany({
       where: {
         staffId: session.user.id,
@@ -88,6 +88,14 @@ export default async function StaffDashboardPage() {
 
     db.notification.count({
       where: { userId: session.user.id, isRead: false },
+    }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        avatarUrl: true,
+        avatarEmoji: true,
+        avatarBg: true,
+      },
     }),
   ]);
 
@@ -209,6 +217,11 @@ export default async function StaffDashboardPage() {
   return (
     <StaffWorkspaceClient
       staffName={session.user.name || "Team member"}
+      staffAvatar={{
+        avatarUrl: staffUser?.avatarUrl ?? null,
+        avatarEmoji: staffUser?.avatarEmoji ?? null,
+        avatarBg: staffUser?.avatarBg ?? null,
+      }}
       unreadNotifications={unreadNotifications}
       assignments={serialized}
     />

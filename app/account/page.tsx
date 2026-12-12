@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
@@ -29,6 +28,8 @@ import { db } from "@/lib/db";
 import { formatBookingDateRange } from "@/lib/booking-schedule";
 import SignOutButton from "@/components/auth/SignOutButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import ProfileAvatar from "@/components/account/ProfileAvatar";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 export const dynamic = "force-dynamic";
 
@@ -125,7 +126,12 @@ export default async function AccountPage() {
     }),
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { referralCreditBalance: true },
+      select: {
+        referralCreditBalance: true,
+        avatarUrl: true,
+        avatarEmoji: true,
+        avatarBg: true,
+      },
     }),
     db.savedAddress.count({
       where: { userId: session.user.id },
@@ -197,30 +203,7 @@ export default async function AccountPage() {
       <header className="sticky top-0 z-40 border-b border-slate-300 bg-white shadow-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           {/* Logo & Compact Title */}
-          <Link
-            href="/"
-            className="flex items-center gap-3 transition hover:opacity-90"
-            aria-label="SAMB's Laundry & Klinin Services Home"
-          >
-            <span className="relative flex h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-blue-900 bg-blue-950 shadow-sm">
-              <Image
-                src="/images/logo/samb-logo.jpeg"
-                alt="SAMB's Logo"
-                fill
-                sizes="44px"
-                className="object-cover"
-                priority
-              />
-            </span>
-            <div className="flex flex-col leading-tight">
-              <span className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                SAMB&apos;s Laundry
-              </span>
-              <span className="text-xs font-bold text-blue-900 tracking-wide sm:text-sm">
-                &amp; Klinin Services
-              </span>
-            </div>
-          </Link>
+          <BrandLockup href="/" size="md" priority />
 
           {/* User Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -228,9 +211,21 @@ export default async function AccountPage() {
               href="/account/profile"
               aria-label="Profile"
               title="Profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
+              className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
             >
-              <User size={18} />
+              {customerProfileMeta?.avatarUrl ||
+              customerProfileMeta?.avatarEmoji ? (
+                <ProfileAvatar
+                  name={session.user.name || "Customer"}
+                  avatarUrl={customerProfileMeta.avatarUrl}
+                  avatarEmoji={customerProfileMeta.avatarEmoji}
+                  avatarBg={customerProfileMeta.avatarBg}
+                  size="md"
+                  roundedClass="rounded-xl"
+                />
+              ) : (
+                <User size={18} />
+              )}
             </Link>
 
             <NotificationBell initialUnreadCount={unreadNotifications} />
@@ -244,8 +239,6 @@ export default async function AccountPage() {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
         {/* Hero Card */}
         <div className="relative overflow-hidden rounded-3xl bg-[#031c43] p-6 sm:p-9 text-white shadow-xl">
-          <div className="absolute right-0 top-0 -mr-16 -mt-16 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
-
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-8">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/40 bg-blue-600/30 px-3.5 py-1 text-xs font-bold text-white">

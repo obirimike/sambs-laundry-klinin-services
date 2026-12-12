@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
@@ -20,6 +19,8 @@ import {
 } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import ProfileAvatar from "@/components/account/ProfileAvatar";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 const SUPERVISOR_COLLAPSE_KEY = "samb-supervisor-sidebar-collapsed";
 const SIDEBAR_EVENT = "samb-supervisor-sidebar-storage";
@@ -54,9 +55,15 @@ export type SupervisorNavBadges = {
 
 export default function SupervisorNavigation({
   supervisorName,
+  supervisorAvatar,
   badges,
 }: {
   supervisorName: string;
+  supervisorAvatar?: {
+    avatarUrl: string | null;
+    avatarEmoji: string | null;
+    avatarBg: string | null;
+  };
   badges: SupervisorNavBadges;
 }) {
   const pathname = usePathname();
@@ -140,7 +147,7 @@ export default function SupervisorNavigation({
       badge: liveUnreadNotifications,
     },
     {
-      href: "/account/profile",
+      href: "/supervisor/profile",
       label: "Profile Settings",
       icon: UserRound,
     },
@@ -258,23 +265,12 @@ export default function SupervisorNavigation({
     <>
       {/* Mobile / Tablet Top Bar */}
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-        <Link
+        <BrandLockup
           href="/supervisor"
-          className="flex min-w-0 items-center gap-2.5 text-slate-900"
-        >
-          <span className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-2xs">
-            <Image
-              src="/images/logo/samb-logo.jpeg"
-              alt="SAMB's Logo"
-              fill
-              sizes="32px"
-              className="object-cover"
-            />
-          </span>
-          <span className="truncate text-sm font-bold tracking-tight">
-            SAMB&apos;s Supervisor
-          </span>
-        </Link>
+          size="xs"
+          contextLabel="Supervisor Portal"
+          className="flex-1"
+        />
 
         <div className="flex items-center gap-2">
           {badges.awaitingReview > 0 && (
@@ -315,10 +311,12 @@ export default function SupervisorNavigation({
           />
           <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
-                  SAMB&apos;s Supervisor
-                </p>
+              <div className="flex min-w-0 items-center gap-2">
+                <BrandLockup
+                  href="/supervisor"
+                  size="xs"
+                  contextLabel="Supervisor Portal"
+                />
                 <p className="truncate text-xs text-slate-500">
                   {supervisorName}
                 </p>
@@ -371,49 +369,16 @@ export default function SupervisorNavigation({
               : "h-16 justify-between px-4"
           }`}
         >
-          {!isCollapsed ? (
-            <Link
-              href="/supervisor"
-              className="flex min-w-0 items-center gap-2.5"
-            >
-              <span className="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
-                <Image
-                  src="/images/logo/samb-logo.jpeg"
-                  alt="SAMB's Logo"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                  priority
-                />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-bold tracking-tight text-slate-900">
-                  SAMB&apos;s
-                </span>
-                <span className="block truncate text-xs text-slate-500">
-                  Supervisor Portal
-                </span>
-              </span>
-            </Link>
-          ) : (
-            <Link
-              href="/supervisor"
-              className="flex items-center justify-center"
-              title="SAMB's Supervisor Portal"
-              aria-label="SAMB's Supervisor Portal"
-            >
-              <span className="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
-                <Image
-                  src="/images/logo/samb-logo.jpeg"
-                  alt="SAMB's Logo"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                  priority
-                />
-              </span>
-            </Link>
-          )}
+          <BrandLockup
+            href="/supervisor"
+            size="sm"
+            contextLabel="Supervisor Portal"
+            showName={!isCollapsed}
+            label={
+              isCollapsed ? "SAMB's Supervisor Portal" : undefined
+            }
+            priority
+          />
 
           <button
             type="button"
@@ -454,12 +419,25 @@ export default function SupervisorNavigation({
 
         <div className="shrink-0 border-t border-slate-200 p-3">
           {!isCollapsed && (
-            <div className="mb-2.5 px-1">
-              <p className="truncate text-xs font-semibold text-slate-900">
-                {supervisorName}
-              </p>
-              <p className="text-[11px] text-slate-500">Lead Supervisor</p>
-            </div>
+            <Link
+              href="/supervisor/profile"
+              className="mb-2.5 flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition hover:bg-slate-100"
+            >
+              <ProfileAvatar
+                name={supervisorName}
+                avatarUrl={supervisorAvatar?.avatarUrl}
+                avatarEmoji={supervisorAvatar?.avatarEmoji}
+                avatarBg={supervisorAvatar?.avatarBg}
+                size="xs"
+                roundedClass="rounded-lg"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-slate-900">
+                  {supervisorName}
+                </p>
+                <p className="text-[11px] text-slate-500">Lead Supervisor</p>
+              </div>
+            </Link>
           )}
           <SignOutButton
             iconOnly={isCollapsed}

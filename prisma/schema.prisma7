@@ -150,6 +150,9 @@ model User {
   role           UserRole      @default(CUSTOMER)
   accountStatus  AccountStatus @default(ACTIVE)
   sessionVersion Int           @default(0)
+  avatarUrl      String?
+  avatarEmoji    String?
+  avatarBg       String?
 
   referralCode          String?  @unique
   referredById          String?

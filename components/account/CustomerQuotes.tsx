@@ -300,7 +300,7 @@ export default function CustomerQuotes({ initialQuotes }: Props) {
 
   return (
     <div className="space-y-7">
-      <header className="rounded-2xl bg-gradient-to-r from-blue-800 to-indigo-700 p-6 text-white sm:p-8">
+      <header className="rounded-2xl bg-[#031c43] p-6 text-white sm:p-8">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/account"

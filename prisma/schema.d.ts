@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c56c77760fa0190fd9a28a2d7ecd68e10ba7221366b6a2d12009a58d8a31ed85'>;
+  StorageHashBase<'ae71408a8e217102734ef96fb5e643cb0268432a9e8b61a803e4f47830f38b2e'>;
 export type ExecutionHash =
   ExecutionHashBase<'72777170b2bd0e09c23578cd15a561c9d0ca7ff067c991c7bbedc2c36611eacb'>;
 export type ProfileHash =
@@ -916,6 +916,9 @@ export namespace Models {
   };
   export type public_User = {
     accountStatus: FieldOutputTypes['public']['User']['accountStatus'];
+    avatarBg: FieldOutputTypes['public']['User']['avatarBg'];
+    avatarEmoji: FieldOutputTypes['public']['User']['avatarEmoji'];
+    avatarUrl: FieldOutputTypes['public']['User']['avatarUrl'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
@@ -3376,6 +3379,24 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly avatarBg: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly avatarEmoji: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly avatarUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -5734,6 +5755,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly avatarBg: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly avatarEmoji: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly avatarUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -6029,6 +6062,9 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly accountStatus: { readonly column: 'accountStatus' };
+                readonly avatarBg: { readonly column: 'avatarBg' };
+                readonly avatarEmoji: { readonly column: 'avatarEmoji' };
+                readonly avatarUrl: { readonly column: 'avatarUrl' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };

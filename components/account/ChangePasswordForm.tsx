@@ -2,12 +2,17 @@
 
 import { useState, type FormEvent } from "react";
 import { signOut } from "next-auth/react";
+import { Eye, EyeOff, KeyRound, LoaderCircle, ShieldCheck } from "lucide-react";
 import PasswordStrengthIndicator from "@/components/PasswordStrengthIndicator";
 
 export default function ChangePasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
@@ -66,47 +71,70 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label
           htmlFor="currentPassword"
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600"
         >
-          Current password
+          <KeyRound size={12} className="text-slate-400" />
+          <span>Current password</span>
         </label>
-        <input
-          id="currentPassword"
-          name="currentPassword"
-          type="password"
-          autoComplete="current-password"
-          required
-          maxLength={72}
-          value={currentPassword}
-          onChange={(event) => setCurrentPassword(event.target.value)}
-          className="min-h-12 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-        />
+        <div className="relative">
+          <input
+            id="currentPassword"
+            name="currentPassword"
+            type={showCurrent ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            maxLength={72}
+            value={currentPassword}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            placeholder="Enter your current password"
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition focus:border-[#031c43] focus:ring-4 focus:ring-blue-500/10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowCurrent((prev) => !prev)}
+            aria-label={showCurrent ? "Hide current password" : "Show current password"}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-700"
+          >
+            {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
       </div>
 
       <div>
         <label
           htmlFor="newPassword"
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
         >
           New password
         </label>
-        <input
-          id="newPassword"
-          name="newPassword"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
-          className="min-h-12 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-        />
-        <p className="mt-2 text-xs text-slate-500">
-          Use at least 12 characters. The maximum is 72 UTF-8 bytes.
+        <div className="relative">
+          <input
+            id="newPassword"
+            name="newPassword"
+            type={showNew ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            minLength={12}
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder="At least 12 characters"
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition focus:border-[#031c43] focus:ring-4 focus:ring-blue-500/10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowNew((prev) => !prev)}
+            aria-label={showNew ? "Hide new password" : "Show new password"}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-700"
+          >
+            {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          Minimum 12 characters (max 72 UTF-8 bytes).
         </p>
         <PasswordStrengthIndicator password={newPassword} />
       </div>
@@ -114,43 +142,67 @@ export default function ChangePasswordForm() {
       <div>
         <label
           htmlFor="confirmPassword"
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
         >
           Confirm new password
         </label>
-        <input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          className="min-h-12 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-        />
+        <div className="relative">
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            type={showConfirm ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder="Re-enter new password"
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition focus:border-[#031c43] focus:ring-4 focus:ring-blue-500/10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirm((prev) => !prev)}
+            aria-label={
+              showConfirm ? "Hide confirm password" : "Show confirm password"
+            }
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-700"
+          >
+            {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 sm:text-sm"
         >
           {error}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={
-          isSaving ||
-          !currentPassword ||
-          newPassword.length < 12 ||
-          !confirmPassword
-        }
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-      >
-        {isSaving ? "Changing password..." : "Change password"}
-      </button>
+      <div className="border-t border-slate-100 pt-4 space-y-3">
+        <p className="text-xs leading-relaxed text-slate-500">
+          For security, changing your password signs out older sessions on other devices.
+        </p>
+
+        <button
+          type="submit"
+          disabled={
+            isSaving ||
+            !currentPassword ||
+            newPassword.length < 12 ||
+            !confirmPassword
+          }
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#031c43] px-5 py-2.5 text-sm font-bold text-white shadow-2xs transition hover:bg-blue-950 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSaving ? (
+            <LoaderCircle size={15} className="animate-spin" />
+          ) : (
+            <ShieldCheck size={15} />
+          )}
+          {isSaving ? "Updating password..." : "Update Password"}
+        </button>
+      </div>
     </form>
   );
 }

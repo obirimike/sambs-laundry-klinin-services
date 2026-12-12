@@ -10,7 +10,7 @@ const CustomerQuotes = nextDynamic(
   {
     loading: () => (
       <div className="space-y-6">
-        <header className="rounded-2xl bg-gradient-to-r from-blue-800 to-indigo-700 p-6 text-white sm:p-8 space-y-3">
+        <header className="rounded-2xl bg-[#031c43] p-6 text-white sm:p-8 space-y-3">
           <Skeleton className="h-4 w-28 rounded" variant="glass" />
           <Skeleton className="h-8 w-60 rounded-xl" variant="glass" />
           <Skeleton className="h-4 w-96 max-w-full rounded" variant="glass" />

@@ -3541,6 +3541,27 @@
                   "plane": "domain"
                 }
               },
+              "avatarBg": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "avatarEmoji": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "avatarUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -3965,6 +3986,15 @@
               "fields": {
                 "accountStatus": {
                   "column": "accountStatus"
+                },
+                "avatarBg": {
+                  "column": "avatarBg"
+                },
+                "avatarEmoji": {
+                  "column": "avatarEmoji"
+                },
+                "avatarUrl": {
+                  "column": "avatarUrl"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -7287,6 +7317,21 @@
                     "plane": "storage"
                   }
                 },
+                "avatarBg": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "avatarEmoji": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "avatarUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -7839,7 +7884,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c56c77760fa0190fd9a28a2d7ecd68e10ba7221366b6a2d12009a58d8a31ed85"
+    "storageHash": "ae71408a8e217102734ef96fb5e643cb0268432a9e8b61a803e4f47830f38b2e"
   },
   "execution": {
     "executionHash": "72777170b2bd0e09c23578cd15a561c9d0ca7ff067c991c7bbedc2c36611eacb",

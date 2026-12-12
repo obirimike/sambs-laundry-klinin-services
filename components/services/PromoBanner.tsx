@@ -42,11 +42,10 @@ export default function PromoBanner({
         return (
           <div
             key={banner.id}
-            className={`relative overflow-hidden rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#031c43] via-[#0a2d66] to-[#031c43] text-white shadow-md ${
+            className={`relative overflow-hidden rounded-2xl border border-amber-300/60 bg-[#031c43] text-white shadow-md ${
               compact ? "p-4 sm:p-5" : "p-5 sm:p-6"
             }`}
           >
-            <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
             <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">

@@ -108,7 +108,7 @@ export default async function ServiceDetailPage({
     <main className="min-h-screen bg-slate-50">
       {/* Hero with Service Backdrop */}
       <section className="relative overflow-hidden bg-slate-950 px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-950/80 via-slate-950 to-slate-950" />
+        <div className="absolute inset-0 bg-slate-950/75" />
         <div className="relative mx-auto max-w-7xl">
           <Link
             href="/services"
@@ -166,7 +166,6 @@ export default async function ServiceDetailPage({
                 sizes="(max-width: 1024px) 100vw, 480px"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
             </div>
           </div>
         </div>

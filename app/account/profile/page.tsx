@@ -1,14 +1,12 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft, Sparkles } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import ProfileForm from "@/components/account/ProfileForm";
-import ChangePasswordForm from "@/components/account/ChangePasswordForm";
-import SavedAddressesManager from "@/components/account/SavedAddressesManager";
-import ReferralProgramCard from "@/components/account/ReferralProgramCard";
+import ProfileWorkspace from "@/components/account/ProfileWorkspace";
 import { ensureUserReferralCode, getReferralConfig } from "@/lib/promotions";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 export const dynamic = "force-dynamic";
 
@@ -19,47 +17,67 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
+  if (session.user.role === "STAFF") {
+    redirect("/staff/profile");
+  }
+
+  if (session.user.role === "SUPERVISOR") {
+    redirect("/supervisor/profile");
+  }
+
   const isCustomer = session.user.role === "CUSTOMER";
 
-  const [user, savedAddresses, referralsMade, referralConfig] = await Promise.all([
-    db.user.findUnique({
-      where: {
-        id: session.user.id,
-      },
-      select: {
-        name: true,
-        email: true,
-        phone: true,
-        referralCode: true,
-        referralCreditBalance: true,
-      },
-    }),
-    isCustomer
-      ? db.savedAddress.findMany({
-          where: { userId: session.user.id },
-          orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
-          select: {
-            id: true,
-            label: true,
-            address: true,
-            landmark: true,
-            isDefault: true,
-          },
-        })
-      : Promise.resolve([]),
-    isCustomer
-      ? db.referral.findMany({
-          where: { referrerId: session.user.id },
-          orderBy: { createdAt: "desc" },
-          include: {
-            referee: {
-              select: { name: true },
+  const dashboardHref = session.user.role === "ADMIN" ? "/admin" : "/account";
+
+  const [user, savedAddresses, referralsMade, referralConfig, totalBookings] =
+    await Promise.all([
+      db.user.findUnique({
+        where: {
+          id: session.user.id,
+        },
+        select: {
+          name: true,
+          email: true,
+          phone: true,
+          createdAt: true,
+          referralCode: true,
+          referralCreditBalance: true,
+          avatarUrl: true,
+          avatarEmoji: true,
+          avatarBg: true,
+        },
+      }),
+      isCustomer
+        ? db.savedAddress.findMany({
+            where: { userId: session.user.id },
+            orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
+            select: {
+              id: true,
+              label: true,
+              address: true,
+              landmark: true,
+              isDefault: true,
             },
-          },
-        })
-      : Promise.resolve([]),
-    isCustomer ? getReferralConfig() : Promise.resolve(null),
-  ]);
+          })
+        : Promise.resolve([]),
+      isCustomer
+        ? db.referral.findMany({
+            where: { referrerId: session.user.id },
+            orderBy: { createdAt: "desc" },
+            include: {
+              referee: {
+                select: { name: true },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      isCustomer ? getReferralConfig() : Promise.resolve(null),
+      isCustomer
+        ? db.booking.count({
+            where: { customerId: session.user.id },
+          })
+        : Promise.resolve(0),
+    ]);
 
   if (!user) {
     redirect("/login");
@@ -70,103 +88,69 @@ export default async function ProfilePage() {
     : "";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-3xl">
-        <Link
-          href={
-            session.user.role === "ADMIN"
-              ? "/admin"
-              : session.user.role === "SUPERVISOR"
-                ? "/supervisor"
-                : session.user.role === "STAFF"
-                  ? "/staff"
-                  : "/account"
-          }
-          className="text-sm font-semibold text-blue-700 hover:underline"
-        >
-          ← Back to dashboard
-        </Link>
+    <main className="min-h-screen bg-[#f6f8fb] pb-16">
+      {/* Minimal Sticky Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Link
+              href={dashboardHref}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43] sm:text-sm"
+            >
+              <ArrowLeft size={15} />
+              <span>Dashboard</span>
+            </Link>
 
-        <div className="mt-6">
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
-            Account settings
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">
-            Profile settings
-          </h1>
-          <p className="mt-2 text-slate-600">
-            Manage the personal information associated with your SAMB&apos;s account.
-          </p>
-        </div>
+            <div className="hidden h-4 w-px bg-slate-200 sm:block" />
 
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-          <h2 className="text-lg font-bold text-slate-900">
-            Personal information
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Keep your contact details accurate so we can reach you about your
-            services.
-          </p>
-
-          <div className="mt-7">
-            <ProfileForm
-              name={user.name}
-              email={user.email}
-              phone={user.phone ?? ""}
+            <BrandLockup
+              href="/"
+              size="xs"
+              contextLabel="Profile & Preferences"
+              className="hidden sm:inline-flex"
             />
           </div>
-        </section>
 
-        {isCustomer && (
-          <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-            <h2 className="text-lg font-bold text-slate-900">
-              Saved Service Addresses
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Save your Home, Office, or regular pickup locations so you can select them in one tap during booking.
-            </p>
-            <SavedAddressesManager initialAddresses={savedAddresses} />
-          </section>
-        )}
+          {isCustomer && (
+            <Link
+              href="/book"
+              className="hidden items-center gap-1.5 rounded-xl bg-[#031c43] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-blue-950 sm:text-sm md:inline-flex"
+            >
+              <Sparkles size={14} />
+              <span>Book a Service</span>
+            </Link>
+          )}
+        </div>
+      </header>
 
-        {isCustomer && referralConfig && (
-          <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-            <h2 className="text-lg font-bold text-slate-900">
-              Referral Program &amp; Credits
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Invite friends to SAMB&apos;s and earn booking credits when they complete their first service.
-            </p>
-            <ReferralProgramCard
-              referralCode={referralCode}
-              creditBalance={Number(user.referralCreditBalance)}
-              friendDiscountPercent={referralConfig.referralFriendDiscountPercent}
-              rewardGhs={referralConfig.referralRewardGhs}
-              referralEnabled={referralConfig.referralEnabled}
-              referrals={referralsMade.map((r) => ({
-                id: r.id,
-                refereeName: r.referee.name,
-                status: r.status,
-                referrerRewardAmount: Number(r.referrerRewardAmount).toFixed(2),
-                createdAt: r.createdAt.toISOString(),
-                rewardedAt: r.rewardedAt ? r.rewardedAt.toISOString() : null,
-              }))}
-            />
-          </section>
-        )}
-
-        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
-  <h2 className="text-lg font-bold text-slate-900">
-    Security
-  </h2>
-
-  <p className="mt-1 text-sm text-slate-600">
-    Protect your account by keeping your password private and changing
-    it whenever necessary.
-  </p>
-
-  <ChangePasswordForm />
-</section>
+      <div className="px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        <ProfileWorkspace
+          user={{
+            name: user.name,
+            email: user.email,
+            phone: user.phone ?? "",
+            role: session.user.role,
+            createdAt: user.createdAt.toISOString(),
+            referralCode,
+            referralCreditBalance: Number(user.referralCreditBalance),
+            avatarUrl: user.avatarUrl,
+            avatarEmoji: user.avatarEmoji,
+            avatarBg: user.avatarBg,
+          }}
+          isCustomer={isCustomer}
+          totalBookings={totalBookings}
+          savedAddresses={savedAddresses}
+          referralConfig={referralConfig}
+          referrals={referralsMade.map((r) => ({
+            id: r.id,
+            refereeName: r.referee.name,
+            status: r.status,
+            referrerRewardAmount: Number(r.referrerRewardAmount).toFixed(2),
+            createdAt: r.createdAt.toISOString(),
+            rewardedAt: r.rewardedAt ? r.rewardedAt.toISOString() : null,
+          }))}
+          dashboardHref={dashboardHref}
+        />
       </div>
     </main>
   );

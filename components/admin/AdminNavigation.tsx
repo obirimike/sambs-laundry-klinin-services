@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   BadgeDollarSign,
@@ -30,6 +29,7 @@ import {
 } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import BrandLockup from "@/components/layout/BrandLockup";
 
 const ADMIN_COLLAPSE_KEY = "samb-admin-sidebar-collapsed";
 const SIDEBAR_EVENT = "samb-sidebar-storage";
@@ -417,23 +417,12 @@ export default function AdminNavigation({
     <>
       {/* Mobile / Tablet Top Bar */}
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-        <Link
+        <BrandLockup
           href="/admin"
-          className="flex min-w-0 items-center gap-2.5 text-slate-900"
-        >
-          <span className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-2xs">
-            <Image
-              src="/images/logo/samb-logo.jpeg"
-              alt="SAMB's Logo"
-              fill
-              sizes="32px"
-              className="object-cover"
-            />
-          </span>
-          <span className="truncate text-sm font-bold tracking-tight">
-            SAMB&apos;s Admin
-          </span>
-        </Link>
+          size="xs"
+          contextLabel="Admin Console"
+          className="flex-1"
+        />
 
         <div className="flex items-center gap-2">
           {badges.awaitingFinalApproval > 0 && (
@@ -478,10 +467,12 @@ export default function AdminNavigation({
             className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white"
           >
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
-                  SAMB&apos;s Admin
-                </p>
+              <div className="flex min-w-0 items-center gap-2">
+                <BrandLockup
+                  href="/admin"
+                  size="xs"
+                  contextLabel="Admin Console"
+                />
                 <p className="truncate text-xs text-slate-500">{adminName}</p>
               </div>
               <button
@@ -521,46 +512,14 @@ export default function AdminNavigation({
               : "h-16 justify-between px-4"
           }`}
         >
-          {!isCollapsed ? (
-            <Link href="/admin" className="flex min-w-0 items-center gap-2.5">
-              <span className="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
-                <Image
-                  src="/images/logo/samb-logo.jpeg"
-                  alt="SAMB's Logo"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                  priority
-                />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-bold tracking-tight text-slate-900">
-                  SAMB&apos;s
-                </span>
-                <span className="block truncate text-xs text-slate-500">
-                  Operations Console
-                </span>
-              </span>
-            </Link>
-          ) : (
-            <Link
-              href="/admin"
-              className="flex items-center justify-center"
-              title="SAMB's Operations Console"
-              aria-label="SAMB's Operations Console"
-            >
-              <span className="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
-                <Image
-                  src="/images/logo/samb-logo.jpeg"
-                  alt="SAMB's Logo"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                  priority
-                />
-              </span>
-            </Link>
-          )}
+          <BrandLockup
+            href="/admin"
+            size="sm"
+            contextLabel="Admin Console"
+            showName={!isCollapsed}
+            label={isCollapsed ? "SAMB's Admin Operations Console" : undefined}
+            priority
+          />
 
           <button
             type="button"

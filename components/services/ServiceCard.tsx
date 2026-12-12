@@ -85,7 +85,7 @@ export default function ServiceCard({
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           onError={() => setImgSrc(catInfo.fallback)}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80" />
+        <div className="absolute inset-0 bg-slate-950/40" />
 
         {/* Category Pill Tag */}
         <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-slate-800 shadow-sm backdrop-blur-md">

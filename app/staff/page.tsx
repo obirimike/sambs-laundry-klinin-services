@@ -217,6 +217,7 @@ export default async function StaffDashboardPage() {
   return (
     <StaffWorkspaceClient
       staffName={session.user.name || "Team member"}
+      staffId={session.user.id}
       staffAvatar={{
         avatarUrl: staffUser?.avatarUrl ?? null,
         avatarEmoji: staffUser?.avatarEmoji ?? null,

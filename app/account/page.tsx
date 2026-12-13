@@ -9,7 +9,6 @@ import {
   ClipboardList,
   Sparkles,
   FileText,
-  User,
   ShieldCheck,
   ChevronRight,
   PlusCircle,
@@ -213,19 +212,15 @@ export default async function AccountPage() {
               title="Profile"
               className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
             >
-              {customerProfileMeta?.avatarUrl ||
-              customerProfileMeta?.avatarEmoji ? (
-                <ProfileAvatar
-                  name={session.user.name || "Customer"}
-                  avatarUrl={customerProfileMeta.avatarUrl}
-                  avatarEmoji={customerProfileMeta.avatarEmoji}
-                  avatarBg={customerProfileMeta.avatarBg}
-                  size="md"
-                  roundedClass="rounded-xl"
-                />
-              ) : (
-                <User size={18} />
-              )}
+              <ProfileAvatar
+                name={session.user.name || "Customer"}
+                userId={session.user.id}
+                avatarUrl={customerProfileMeta?.avatarUrl}
+                avatarEmoji={customerProfileMeta?.avatarEmoji}
+                avatarBg={customerProfileMeta?.avatarBg}
+                size="md"
+                roundedClass="rounded-xl"
+              />
             </Link>
 
             <NotificationBell initialUnreadCount={unreadNotifications} />

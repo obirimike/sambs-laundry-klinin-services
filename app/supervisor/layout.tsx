@@ -45,6 +45,7 @@ export default async function SupervisorLayout({
     <div className="flex min-h-screen flex-col bg-slate-50 lg:h-screen lg:flex-row lg:overflow-hidden">
       <SupervisorNavigation
         supervisorName={session.user.name || "Lead Supervisor"}
+        supervisorId={session.user.id}
         supervisorAvatar={{
           avatarUrl: supervisorProfile?.avatarUrl ?? null,
           avatarEmoji: supervisorProfile?.avatarEmoji ?? null,

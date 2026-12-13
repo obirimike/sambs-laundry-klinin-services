@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import ProfileAvatar from "@/components/account/ProfileAvatar";
+import type { ProfileAvatarData } from "@/lib/profile-avatar-store";
 import {
   AVATAR_BG_PRESETS,
   BITMOJI_ACCESSORIES,
@@ -41,11 +42,7 @@ import {
   type BitmojiConfig,
 } from "@/lib/avatar-presets";
 
-export type AvatarState = {
-  avatarUrl: string | null;
-  avatarEmoji: string | null;
-  avatarBg: string | null;
-};
+export type AvatarState = ProfileAvatarData;
 
 type AvatarCustomizerModalProps = {
   name: string;
@@ -415,16 +412,30 @@ export default function AvatarCustomizerModal({
         {tab === "emoji" ? (
           <div className="space-y-5">
             {/* Avatar Mode Toggle: Emoji vs Initials */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+            <div
+              role="group"
+              aria-label="Avatar mode"
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
+              <button
+                type="button"
+                aria-pressed={!useInitialsMode}
+                onClick={() => setUseInitialsMode(false)}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031c43] ${
+                  !useInitialsMode
+                    ? "border-[#031c43] bg-blue-50 text-[#031c43]"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
                 <Smile size={14} className="text-[#031c43]" />
                 <span>Choose an Avatar Icon</span>
-              </div>
+              </button>
 
               <button
                 type="button"
-                onClick={() => setUseInitialsMode((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                aria-pressed={useInitialsMode}
+                onClick={() => setUseInitialsMode(true)}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#031c43] ${
                   useInitialsMode
                     ? "border-[#031c43] bg-blue-50 text-[#031c43]"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"

@@ -59,6 +59,7 @@ export default async function SupervisorProfilePage() {
   return (
     <main className="min-h-full bg-[#f6f8fb] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <ProfileWorkspace
+        userId={session.user.id}
         user={{
           name: user.name,
           email: user.email,

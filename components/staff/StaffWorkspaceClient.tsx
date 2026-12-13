@@ -16,7 +16,6 @@ import {
   Send,
   Trash2,
   UserCheck,
-  UserRound,
   X,
 } from "lucide-react";
 import CoworkersBadgeButton, {
@@ -85,6 +84,7 @@ export type StaffAssignmentItem = {
 
 type Props = {
   staffName: string;
+  staffId: string;
   staffAvatar?: {
     avatarUrl: string | null;
     avatarEmoji: string | null;
@@ -112,6 +112,7 @@ function formatDateTime(value: string) {
 
 export default function StaffWorkspaceClient({
   staffName,
+  staffId,
   staffAvatar,
   unreadNotifications,
   assignments,
@@ -365,18 +366,15 @@ export default function StaffWorkspaceClient({
               title="Profile"
               className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#031c43]"
             >
-              {staffAvatar?.avatarUrl || staffAvatar?.avatarEmoji ? (
-                <ProfileAvatar
-                  name={staffName}
-                  avatarUrl={staffAvatar.avatarUrl}
-                  avatarEmoji={staffAvatar.avatarEmoji}
-                  avatarBg={staffAvatar.avatarBg}
-                  size="sm"
-                  roundedClass="rounded-xl"
-                />
-              ) : (
-                <UserRound size={16} />
-              )}
+              <ProfileAvatar
+                name={staffName}
+                userId={staffId}
+                avatarUrl={staffAvatar?.avatarUrl}
+                avatarEmoji={staffAvatar?.avatarEmoji}
+                avatarBg={staffAvatar?.avatarBg}
+                size="sm"
+                roundedClass="rounded-xl"
+              />
             </Link>
 
             <NotificationBell

@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import ProfileWorkspace from "@/components/account/ProfileWorkspace";
 import { ensureUserReferralCode, getReferralConfig } from "@/lib/promotions";
-import BrandLockup from "@/components/layout/BrandLockup";
+
 
 export const dynamic = "force-dynamic";
 
@@ -101,14 +101,6 @@ export default async function ProfilePage() {
               <span>Dashboard</span>
             </Link>
 
-            <div className="hidden h-4 w-px bg-slate-200 sm:block" />
-
-            <BrandLockup
-              href="/"
-              size="xs"
-              contextLabel="Profile & Preferences"
-              className="hidden sm:inline-flex"
-            />
           </div>
 
           {isCustomer && (
@@ -125,6 +117,7 @@ export default async function ProfilePage() {
 
       <div className="px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <ProfileWorkspace
+          userId={session.user.id}
           user={{
             name: user.name,
             email: user.email,

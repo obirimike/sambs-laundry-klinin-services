@@ -55,10 +55,12 @@ export type SupervisorNavBadges = {
 
 export default function SupervisorNavigation({
   supervisorName,
+  supervisorId,
   supervisorAvatar,
   badges,
 }: {
   supervisorName: string;
+  supervisorId: string;
   supervisorAvatar?: {
     avatarUrl: string | null;
     avatarEmoji: string | null;
@@ -425,6 +427,7 @@ export default function SupervisorNavigation({
             >
               <ProfileAvatar
                 name={supervisorName}
+                userId={supervisorId}
                 avatarUrl={supervisorAvatar?.avatarUrl}
                 avatarEmoji={supervisorAvatar?.avatarEmoji}
                 avatarBg={supervisorAvatar?.avatarBg}

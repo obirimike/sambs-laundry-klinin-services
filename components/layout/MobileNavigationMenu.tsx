@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, UserRound, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -13,6 +13,7 @@ type MobileNavigationMenuProps = {
   isStaff: boolean;
   isAdmin: boolean;
   userName?: string;
+  userId?: string;
   userAvatar?: {
     avatarUrl: string | null;
     avatarEmoji: string | null;
@@ -31,6 +32,7 @@ export default function MobileNavigationMenu({
   isStaff,
   isAdmin,
   userName = "User",
+  userId,
   userAvatar,
   dashboardHref,
   dashboardLabel,
@@ -52,18 +54,15 @@ export default function MobileNavigationMenu({
             title={dashboardLabel}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-[#031c43]"
           >
-            {userAvatar?.avatarUrl || userAvatar?.avatarEmoji ? (
-              <ProfileAvatar
-                name={userName}
-                avatarUrl={userAvatar.avatarUrl}
-                avatarEmoji={userAvatar.avatarEmoji}
-                avatarBg={userAvatar.avatarBg}
-                size="sm"
-                roundedClass="rounded-xl"
-              />
-            ) : (
-              <UserRound size={17} />
-            )}
+            <ProfileAvatar
+              name={userName}
+              userId={userId}
+              avatarUrl={userAvatar?.avatarUrl}
+              avatarEmoji={userAvatar?.avatarEmoji}
+              avatarBg={userAvatar?.avatarBg}
+              size="sm"
+              roundedClass="rounded-xl"
+            />
           </Link>
           <NotificationBell
             initialUnreadCount={unreadNotificationCount}

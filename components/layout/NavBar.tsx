@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { UserRound } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import SignOutButton from "@/components/auth/SignOutButton";
@@ -93,18 +92,15 @@ export default async function NavBar() {
                 title={dashboardLabel}
                 className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
               >
-                {userAvatar?.avatarUrl || userAvatar?.avatarEmoji ? (
-                  <ProfileAvatar
-                    name={user?.name || dashboardLabel}
-                    avatarUrl={userAvatar.avatarUrl}
-                    avatarEmoji={userAvatar.avatarEmoji}
-                    avatarBg={userAvatar.avatarBg}
-                    size="md"
-                    roundedClass="rounded-xl"
-                  />
-                ) : (
-                  <UserRound size={18} />
-                )}
+                <ProfileAvatar
+                  name={user?.name || dashboardLabel}
+                  userId={user?.id}
+                  avatarUrl={userAvatar?.avatarUrl}
+                  avatarEmoji={userAvatar?.avatarEmoji}
+                  avatarBg={userAvatar?.avatarBg}
+                  size="md"
+                  roundedClass="rounded-xl"
+                />
               </Link>
               <NotificationBell initialUnreadCount={unreadNotificationCount} />
               <SignOutButton iconOnly />
@@ -123,18 +119,15 @@ export default async function NavBar() {
                 title={dashboardLabel}
                 className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#031c43]"
               >
-                {userAvatar?.avatarUrl || userAvatar?.avatarEmoji ? (
-                  <ProfileAvatar
-                    name={user?.name || dashboardLabel}
-                    avatarUrl={userAvatar.avatarUrl}
-                    avatarEmoji={userAvatar.avatarEmoji}
-                    avatarBg={userAvatar.avatarBg}
-                    size="md"
-                    roundedClass="rounded-xl"
-                  />
-                ) : (
-                  <UserRound size={18} />
-                )}
+                <ProfileAvatar
+                  name={user?.name || dashboardLabel}
+                  userId={user?.id}
+                  avatarUrl={userAvatar?.avatarUrl}
+                  avatarEmoji={userAvatar?.avatarEmoji}
+                  avatarBg={userAvatar?.avatarBg}
+                  size="md"
+                  roundedClass="rounded-xl"
+                />
               </Link>
               <NotificationBell initialUnreadCount={unreadNotificationCount} />
               {!isAdmin && <SignOutButton iconOnly />}
@@ -163,6 +156,7 @@ export default async function NavBar() {
           isStaff={isStaff}
           isAdmin={isAdmin}
           userName={user?.name || dashboardLabel}
+          userId={user?.id}
           userAvatar={userAvatar}
           dashboardHref={dashboardHref}
           dashboardLabel={dashboardLabel}

@@ -26,8 +26,10 @@ import ProfileAvatar from "@/components/account/ProfileAvatar";
 import AvatarCustomizerModal, {
   type AvatarState,
 } from "@/components/account/AvatarCustomizerModal";
+import { publishProfileAvatarUpdate } from "@/lib/profile-avatar-store";
 
 type ProfileWorkspaceProps = {
+  userId: string;
   user: {
     name: string;
     email: string;
@@ -72,6 +74,7 @@ function formatRoleLabel(role: string): string {
 }
 
 export default function ProfileWorkspace({
+  userId,
   user,
   isCustomer,
   totalBookings,
@@ -96,6 +99,7 @@ export default function ProfileWorkspace({
 
   function handleAvatarSaved(nextAvatar: AvatarState) {
     setAvatarState(nextAvatar);
+    publishProfileAvatarUpdate(userId, nextAvatar);
     router.refresh();
   }
 
@@ -114,6 +118,7 @@ export default function ProfileWorkspace({
             >
               <ProfileAvatar
                 name={user.name}
+                userId={userId}
                 avatarUrl={avatarState.avatarUrl}
                 avatarEmoji={avatarState.avatarEmoji}
                 avatarBg={avatarState.avatarBg}

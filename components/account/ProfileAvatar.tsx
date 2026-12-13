@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import {
+  getProfileAvatarUpdate,
+  subscribeToProfileAvatar,
+} from "@/lib/profile-avatar-store";
 import {
   createBitmojiDataUri,
   getAvatarBgPreset,
@@ -16,6 +20,7 @@ type ProfileAvatarProps = {
   avatarUrl?: string | null;
   avatarEmoji?: string | null;
   avatarBg?: string | null;
+  userId?: string;
   size?: ProfileAvatarSize;
   roundedClass?: string;
   className?: string;
@@ -57,19 +62,40 @@ const SIZE_CLASSES: Record<
   },
 };
 
+function getServerAvatarSnapshot() {
+  return null;
+}
+
 export default function ProfileAvatar({
   name,
   avatarUrl,
   avatarEmoji,
   avatarBg,
+  userId,
   size = "lg",
   roundedClass = "rounded-2xl",
   className = "",
 }: ProfileAvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const preset = getAvatarBgPreset(avatarBg);
+  const subscribe = useCallback(
+    (listener: () => void) =>
+      userId ? subscribeToProfileAvatar(userId, listener) : () => {},
+    [userId]
+  );
+  const getSnapshot = useCallback(
+    () => (userId ? getProfileAvatarUpdate(userId) : null),
+    [userId]
+  );
+  const syncedAvatar = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerAvatarSnapshot
+  );
+  const currentAvatar = syncedAvatar ?? { avatarUrl, avatarEmoji, avatarBg };
+  const preset = getAvatarBgPreset(currentAvatar.avatarBg);
   const sizing = SIZE_CLASSES[size];
-  const showImage = Boolean(avatarUrl) && failedUrl !== avatarUrl;
+  const showImage =
+    Boolean(currentAvatar.avatarUrl) && failedUrl !== currentAvatar.avatarUrl;
 
   return (
     <div
@@ -77,20 +103,20 @@ export default function ProfileAvatar({
         showImage ? "bg-slate-100 ring-1 ring-slate-200" : preset.containerClass
       } ${className}`}
     >
-      {showImage && avatarUrl ? (
+      {showImage && currentAvatar.avatarUrl ? (
         <Image
-          src={avatarUrl}
+          src={currentAvatar.avatarUrl}
           alt={`${name} profile avatar`}
           fill
           sizes={sizing.imageSizes}
           unoptimized
           className="object-cover"
-          onError={() => setFailedUrl(avatarUrl)}
+          onError={() => setFailedUrl(currentAvatar.avatarUrl ?? null)}
         />
-      ) : avatarEmoji ? (
-        isBitmojiValue(avatarEmoji) ? (
+      ) : currentAvatar.avatarEmoji ? (
+        isBitmojiValue(currentAvatar.avatarEmoji) ? (
           <Image
-            src={createBitmojiDataUri(avatarEmoji, {
+            src={createBitmojiDataUri(currentAvatar.avatarEmoji, {
               size:
                 size === "xs"
                   ? 32
@@ -114,7 +140,7 @@ export default function ProfileAvatar({
             aria-label={`${name} avatar emoji`}
             className={`leading-none ${sizing.emoji}`}
           >
-            {avatarEmoji}
+            {currentAvatar.avatarEmoji}
           </span>
         )
       ) : (

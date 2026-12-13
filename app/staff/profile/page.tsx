@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import ProfileWorkspace from "@/components/account/ProfileWorkspace";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import SignOutButton from "@/components/auth/SignOutButton";
-import BrandLockup from "@/components/layout/BrandLockup";
+
 
 export const dynamic = "force-dynamic";
 
@@ -83,14 +83,6 @@ export default async function StaffProfilePage() {
               <span>Staff Workspace</span>
             </Link>
 
-            <div className="hidden h-4 w-px bg-slate-200 sm:block" />
-
-            <BrandLockup
-              href="/staff"
-              size="xs"
-              contextLabel="Staff Profile"
-              className="hidden sm:inline-flex"
-            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -105,6 +97,7 @@ export default async function StaffProfilePage() {
 
       <div className="px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <ProfileWorkspace
+          userId={session.user.id}
           user={{
             name: user.name,
             email: user.email,
